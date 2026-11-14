@@ -1,20 +1,13 @@
 import type { ElementType } from 'react';
 
 /**
- * Heading that sharpens in word by word when it scrolls into view
- * (inspired by 21st.dev's Text Blur Reveal, written from scratch; CSS + FxRuntime observer).
- * Without JavaScript the text is simply shown.
+ * Section heading. It used to sharpen in word by word on scroll; that effect was removed
+ * (client asked for no text animation on scroll), so it now renders the plain text.
  */
 export function BlurText({ text, as: Tag = 'span', className = '', id }: { text: string; as?: ElementType; className?: string; id?: string }) {
-  const words = text.split(' ');
   return (
-    <Tag id={id} className={`blur-text ${className}`} data-reveal-text aria-label={text}>
-      {words.map((w, i) => (
-        <span key={i} aria-hidden="true" className="blur-word" style={{ ['--i' as string]: i }}>
-          {w}
-          {i < words.length - 1 ? ' ' : ''}
-        </span>
-      ))}
+    <Tag id={id} className={className}>
+      {text}
     </Tag>
   );
 }

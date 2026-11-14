@@ -76,9 +76,9 @@ export function Dashboard() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Card title="Home page sections" desc="Click a section to change it.">
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {[...sections.filter((s) => s.key !== 'settings'), { key: 'featured', title: 'Featured products', desc: 'Pick and order the featured products.' }].map((s) => (
               <li key={s.key}>
                 <a href={s.key === 'featured' ? '#/featured' : `#/section/${s.key}`} className="flex h-full flex-col gap-0.5 rounded-lg p-3 ring-1 ring-line-soft transition hover:bg-chip/60 hover:ring-ink/20">

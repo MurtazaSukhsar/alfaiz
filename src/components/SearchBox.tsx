@@ -136,11 +136,7 @@ export function SearchBox({
               <Icon name="arrow" size={14} strokeWidth={2.2} />
             </button>
           </>
-        ) : (
-          <kbd className="mr-1 hidden h-6 min-w-6 shrink-0 place-items-center rounded-md border border-line bg-white px-1.5 font-sans text-xs font-semibold text-muted lg:grid" aria-hidden="true">
-            /
-          </kbd>
-        )}
+        ) : null}
       </form>
 
       {open && q && (

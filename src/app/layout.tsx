@@ -34,7 +34,7 @@ export const viewport: Viewport = { themeColor: '#15171A' };
 export default function RootLayout({ children }: { children: ReactNode }) {
   const menu = menuCollections();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="min-h-screen bg-paper text-ink antialiased">
         <script
           dangerouslySetInnerHTML={{

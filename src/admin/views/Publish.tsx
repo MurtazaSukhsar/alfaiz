@@ -72,7 +72,7 @@ export function PublishView() {
   return (
     <>
       <PageHeader title="Publish" desc="Saving keeps your changes safe here. Publishing rebuilds the website so visitors see them." />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card title="Put changes live">
           <div className="flex flex-col gap-4">
             <div className="rounded-lg bg-chip p-4">
@@ -98,7 +98,7 @@ export function PublishView() {
             <Button variant="primary" icon="arrow" busy={busy} disabled={!settings.vercel_deploy_hook} onClick={publish} className="h-12 text-[15px]">
               Publish to website
             </Button>
-            {!settings.vercel_deploy_hook && <p className="text-[13px] text-accent">Add the Vercel deploy hook (right) to switch on publishing.</p>}
+            {!settings.vercel_deploy_hook && <p className="text-[13px] text-accent">Add the Vercel deploy hook (see “Connection to Vercel”) to switch on publishing.</p>}
             <p className="text-[13px] leading-relaxed text-muted">The website is rebuilt with everything saved here (products, brands, categories, home sections and blog). It takes about 1–2 minutes; refresh the website after that.</p>
           </div>
         </Card>

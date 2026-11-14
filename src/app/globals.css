@@ -32,7 +32,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 140px;
+  }
+  /* Keep #anchor targets clear of the sticky header. This is set on the targets, not as
+     scroll-padding on <html>: Next.js treats a page whose top sits inside the scroll padding as
+     "off screen" and scrolls it away — that made the About page open past its first block. */
+  /* only inside <main>: header fields and floating buttons must never trigger this, or focusing
+     the header search box nudged the whole page */
+  :where(main [id]) {
+    scroll-margin-top: 88px;
   }
   body {
     background: var(--color-paper);
@@ -608,13 +615,8 @@
   animation-play-state: paused;
 }
 
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: fade-up linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 40%;
-  }
-}
+/* .reveal used to fade blocks up as they scrolled in; removed for a calmer, more professional feel
+   (the class stays on elements as a harmless hook). */
 
 /* ---------- Button motion: lift, shine sweep, press ---------- */
 .pill,
@@ -1184,5 +1186,17 @@ html:not(.no-splash) {
   }
   .marquee {
     flex-wrap: wrap;
+  }
+}
+
+/* Home hero photo: shown whole and zoomed out on desktop, edges melting into the white page */
+@media (min-width: 1024px) {
+  .hero-photo {
+    transform: scale(0.8);
+    transform-origin: 100% 50%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%), linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 16%), linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    mask-composite: intersect;
   }
 }

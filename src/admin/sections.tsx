@@ -29,7 +29,7 @@ export const sections: SectionDef[] = [
   {
     key: 'hero',
     title: 'Hero',
-    desc: 'The full-width slides at the top of the home page — one per category. Each has a background photo that shows the products, the headline and a “Get a quote” button.',
+    desc: 'The full-width slides at the top of the home page — one per category. Each has a banner photo (products on the right, fading to white on the left), the headline and a “Get a quote” button.',
     where: '/#hero-title',
     fields: [
       {
@@ -43,7 +43,7 @@ export const sections: SectionDef[] = [
         itemLabel: (v) => [v.title1, v.title2].filter(Boolean).join(' '),
         itemImage: (v) => v.image,
         item: [
-          { type: 'image', name: 'image', label: 'Background photo', folder: 'hero', cover: true, help: 'Wide photo (at least 1600 × 800) with the products in the right half — the text sits on the left.' },
+          { type: 'image', name: 'image', label: 'Banner photo', folder: 'hero', cover: true, help: 'Landscape photo, about 2400 × 1600 (3:2): products in the right two-thirds, fading to plain white on the left third (the text sits there).' },
           {
             type: 'select',
             name: 'focus',
@@ -311,7 +311,7 @@ export const sections: SectionDef[] = [
   {
     key: 'settings',
     title: 'Contact & settings',
-    desc: 'Phone, WhatsApp, emails, address and the top announcement bar — used across the whole website.',
+    desc: 'Phone, WhatsApp, emails and address — used across the whole website.',
     where: '/pages/contact/',
     fields: [
       { type: 'text', name: 'phone', label: 'Phone (shown)', half: true, placeholder: '+971 55 858 4900' },
@@ -326,7 +326,6 @@ export const sections: SectionDef[] = [
       { type: 'text', name: 'mapEmbed', label: 'Google Maps embed link', help: 'The map shown on the Contact page (must start with https://).' },
       { type: 'text', name: 'instagram', label: 'Instagram link', half: true },
       { type: 'text', name: 'instagramHandle', label: 'Instagram name', half: true, placeholder: '@alfaiz.tools' },
-      { type: 'strings', name: 'announcements', label: 'Top bar messages', help: 'The bar at the very top of every page rotates through these.' },
       { type: 'number', name: 'since', label: 'In business since (year)', half: true },
       { type: 'strings', name: 'exportCountries', label: 'Export countries', help: 'Used in the FAQ and About texts.' },
       { type: 'strings', name: 'popularSearches', label: 'Popular searches', help: 'Suggestions shown in the search box.' },

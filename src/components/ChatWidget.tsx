@@ -45,10 +45,11 @@ export function ChatWidget() {
     } catch {
       /* ignore */
     }
-    // one gentle hint per visit
+    // one gentle hint per visit — and none for a week after someone closes it with ×
     let shown = false;
     try {
-      shown = sessionStorage.getItem(`${STORE}-hint`) === '1';
+      const off = Number(localStorage.getItem(`${STORE}-hint-off`) || 0);
+      shown = sessionStorage.getItem(`${STORE}-hint`) === '1' || Date.now() - off < 7 * 864e5;
     } catch {
       /* ignore */
     }
@@ -92,6 +93,16 @@ export function ChatWidget() {
     warmUp();
     setMsgs((m) => (m.length ? m : [{ id: nextId++, from: 'bot', reply: GREETING }]));
   }, [warmUp]);
+
+  const dismissNudge = useCallback(() => {
+    setNudge(false);
+    try {
+      sessionStorage.setItem(`${STORE}-hint`, '1');
+      localStorage.setItem(`${STORE}-hint-off`, String(Date.now()));
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   // other parts of the site can open the assistant: window.dispatchEvent(new Event('alfaiz:open-chat'))
   useEffect(() => {
@@ -212,13 +223,24 @@ export function ChatWidget() {
 
         <div className="relative flex items-center">
           {nudge && !open && (
-            <button
-              type="button"
-              onClick={openChat}
-              className="anim-drop absolute bottom-1 right-[72px] w-max max-w-[220px] rounded-2xl rounded-br-md bg-white px-4 py-3 text-left text-sm font-medium text-ink shadow-[0_14px_30px_-12px_rgba(21,23,26,.4)] ring-1 ring-line-soft"
-            >
-              Need help finding a tool? Ask me 👋
-            </button>
+            <div className="anim-drop absolute bottom-1 right-[72px] w-max max-w-[244px]">
+              <button
+                type="button"
+                onClick={openChat}
+                className="block rounded-2xl rounded-br-md bg-white py-3 pl-4 pr-10 text-left text-sm font-medium text-ink shadow-[0_14px_30px_-12px_rgba(21,23,26,.4)] ring-1 ring-line-soft"
+              >
+                Need help finding a tool? Ask me 👋
+              </button>
+              <button
+                type="button"
+                onClick={dismissNudge}
+                aria-label="Close this message"
+                title="Close"
+                className="absolute right-1 top-1 grid size-8 place-items-center rounded-full text-muted transition hover:bg-chip hover:text-ink"
+              >
+                <Icon name="x" size={14} strokeWidth={2.2} />
+              </button>
+            </div>
           )}
           <button
             type="button"

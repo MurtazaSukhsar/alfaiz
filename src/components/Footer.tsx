@@ -102,12 +102,6 @@ export function Footer() {
               Privacy policy
             </Link>
           </span>
-          <span>
-            Developed by{' '}
-            <a href={site.credit.url} target="_blank" rel="noopener" className="text-[#C9CCD1] hover:text-white">
-              {site.credit.name}
-            </a>
-          </span>
         </div>
       </div>
     </footer>

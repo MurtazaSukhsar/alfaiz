@@ -19,19 +19,19 @@ export type HeroSlideView = {
 
 const ROTATE_MS = 6500;
 const d = (s: number) => ({ '--d': `${s}s` }) as CSSProperties;
-const FOCUS = { left: '20% 50%', center: '50% 50%', right: '78% 50%' } as const;
+const FOCUS = { left: '4% 50%', center: '50% 50%', right: '96% 50%' } as const;
 
-/** Built-in hero photos (/images/hero/name.webp, 1536px) also exist at 800px and 1200px for phones and tablets. */
-const srcSet = (src: string) =>
-  /^\/images\/hero\/[\w-]+\.webp$/.test(src) && !/-(800|1200)\.webp$/.test(src)
-    ? `${src.replace(/\.webp$/, '-800.webp')} 800w, ${src.replace(/\.webp$/, '-1200.webp')} 1200w, ${src} 1536w`
-    : undefined;
-/** How wide the photo is drawn: right-hand panel on desktop, cover-cropped under 300/420px-tall boxes on phones/tablets. */
-const SIZES = '(min-width: 1024px) 1100px, (min-width: 640px) max(100vw, 630px), max(100vw, 450px)';
+/** Built-in banners (/images/banners/name.webp, 2400 × 1600) also exist at 1920 and 1280px wide,
+ *  plus a phone crop without the white side (-m1200 / -m800, 5:4). */
+const isBuiltIn = (src: string) => /^\/images\/banners\/[\w-]+\.webp$/.test(src) && !/-m?\d+\.webp$/.test(src);
+const v = (src: string, suffix: string) => src.replace(/\.webp$/, `-${suffix}.webp`);
+/** Desktop: the photo is as tall as the hero (clamp(460px, 42vw, 700px)) and 3:2, so 1.5× as wide. */
+const SIZES = '(min-width: 1024px) clamp(690px, 63vw, 1050px), 100vw';
 
 /**
- * Home hero: full-width slides, one per category. Each slide is a photo with the products,
- * the quote text on the left and a “Get a quote” button that opens WhatsApp with that range.
+ * Home hero: one full-width banner per category — the real products in their setting on the right,
+ * fading to white on the left behind the text, and a “Get a quote” button that opens WhatsApp with
+ * that range.
  * Moves on its own every 6.5s; arrows, dots, keyboard and swipe also work.
  */
 export function BrandHero({ slides }: { slides: HeroSlideView[] }) {
@@ -70,7 +70,7 @@ export function BrandHero({ slides }: { slides: HeroSlideView[] }) {
     <section
       aria-labelledby="hero-title"
       aria-roledescription="carousel"
-      className="relative isolate overflow-clip bg-ink text-white"
+      className="relative isolate w-full overflow-clip bg-white text-ink lg:h-[clamp(460px,42vw,700px)]"
       onMouseEnter={() => setHold(true)}
       onMouseLeave={() => setHold(false)}
       onFocusCapture={() => setHold(true)}
@@ -93,100 +93,60 @@ export function BrandHero({ slides }: { slides: HeroSlideView[] }) {
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
       }}
     >
-      {/* background photos */}
+      {/* Full-width banner: the products and their setting on the right, fading to white on the left
+          behind the text (desktop: the whole photo, as tall as the hero, pinned to the right edge).
+          Phones/tablets: the products on top, the text below on white. */}
       {slides.map((x, i) =>
         !wanted(i) ? null : (
-        <img
-          key={x.image + i}
-          src={x.image}
-          srcSet={srcSet(x.image)}
-          sizes={srcSet(x.image) ? SIZES : undefined}
-          alt={i === index ? `${x.name} from Al Faiz Hardware` : ''}
-          aria-hidden={i !== index}
-          fetchPriority={i === 0 ? 'high' : 'low'}
-          decoding="async"
-          style={{ objectPosition: FOCUS[x.focus] || FOCUS.center }}
-          className={`absolute inset-x-0 top-0 -z-20 h-[300px] w-full object-cover transition-[opacity,transform] duration-[1400ms] ease-out sm:h-[420px] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[min(75%,calc(50%_+_260px))] ${
-            i === index ? 'scale-100 opacity-100' : 'scale-[1.05] opacity-0'
-          }`}
-        />
+          <picture key={x.image + i}>
+            {isBuiltIn(x.image) && <source media="(max-width: 639px)" srcSet={`${v(x.image, 'm800')} 800w, ${v(x.image, 'm1200')} 1200w`} sizes="100vw" />}
+            {isBuiltIn(x.image) && <source srcSet={`${v(x.image, '1280')} 1280w, ${v(x.image, '1920')} 1920w, ${x.image} 2400w`} sizes={SIZES} />}
+            <img
+              src={x.image}
+              alt={i === index ? `${x.name} from Al Faiz Hardware` : ''}
+              aria-hidden={i !== index}
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              decoding="async"
+              style={{ '--fx': FOCUS[x.focus] || FOCUS.center } as CSSProperties}
+              className={`absolute inset-x-0 top-0 -z-20 h-[80vw] w-full object-cover [object-position:var(--fx)] transition-opacity duration-700 ease-out sm:h-[62.5vw] lg:inset-0 lg:h-full lg:object-contain lg:[object-position:100%_50%] lg:[mask-image:linear-gradient(90deg,transparent_0%,#000_14%)] ${i === index ? 'opacity-100' : 'opacity-0'}`}
+            />
+          </picture>
         ),
       )}
-      {/* shade so the text stays readable over any photo */}
-      {/* phones/tablets: photo on top fading into the dark text panel; desktop: dark on the left behind the text */}
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[300px] bg-[linear-gradient(180deg,rgba(21,23,26,0)_55%,#15171a_100%)] sm:h-[420px] lg:hidden" />
-      {/* desktop: the photo sits right of the text; its left edge fades into the dark panel */}
-      <span
-        aria-hidden="true"
-        className="absolute inset-y-0 left-[max(25%,calc(50%_-_260px))] -z-10 hidden w-[24%] max-xl:w-[36%] bg-[linear-gradient(90deg,#15171a_0%,rgba(21,23,26,.6)_40%,rgba(21,23,26,0)_100%)] lg:block"
-      />
-      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 hidden h-40 bg-[linear-gradient(0deg,rgba(10,10,12,.55),transparent)] lg:block" />
+      {/* phones/tablets: the photo melts into the white text area below it */}
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[80vw] bg-[linear-gradient(180deg,rgba(255,255,255,0)_72%,#fff_100%)] sm:h-[62.5vw] lg:hidden" />
+      {/* desktop: soft white behind the text; the photo stays visible whatever photo is uploaded */}
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 -z-10 hidden w-[46%] bg-[linear-gradient(90deg,rgba(255,255,255,0.94)_0%,rgba(255,255,255,0.78)_45%,rgba(255,255,255,0)_100%)] lg:block" />
 
-      <div className="wrap relative flex flex-col pb-20 pt-[262px] sm:pt-[370px] lg:h-[min(680px,calc(100svh-140px))] lg:min-h-[560px] lg:justify-center lg:pb-16 lg:pt-12">
-        <div key={`txt-${index}`} className="flex max-w-[640px] flex-col gap-4 sm:gap-5">
-          <span className="be-in inline-flex w-fit items-center gap-2 rounded-md bg-white/10 px-3 py-1.5 text-[12.5px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-sm" style={d(0)}>
-            <span className="size-1.5 rounded-full bg-accent" />
-            {s.label}
-          </span>
-          <h2 id="hero-title" className="be-in text-[clamp(34px,5vw,66px)] font-bold leading-[1.02] tracking-[-0.04em]" style={d(0.08)}>
-            <span className="block">{s.title1}</span>
-            <span className="block text-accent-bright">{s.title2}</span>
-          </h2>
-          <p className="be-in max-w-[520px] text-[15px] leading-relaxed text-white/80 sm:text-[17px]" style={d(0.16)}>
-            {s.text}
-          </p>
-          <div className="be-in flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5" style={d(0.24)}>
-            <a
-              href={waLink(`Hello Al Faiz, I would like a quote for ${s.name}:`)}
-              target="_blank"
-              rel="noopener"
-              className="pill pill-lg fx justify-between bg-accent text-white hover:brightness-110 max-sm:w-full"
-            >
-              Get a quote
-              <span className="pill-dot bg-white text-accent">
-                <Icon name="arrow" size={15} strokeWidth={2.4} />
-              </span>
-            </a>
-            <Link href={s.href} className="pill pill-lg justify-center bg-white text-ink transition hover:bg-white/90 max-sm:w-full">
-              Explore {s.name}
-            </Link>
-          </div>
-          <a href={site.phoneHref} className="be-in hidden w-fit items-center gap-2 text-[14px] font-semibold text-white/70 hover:text-white sm:inline-flex" style={d(0.3)}>
-            <Icon name="phone" size={15} />
-            Or call {site.phone}
-          </a>
+      <div className="wrap relative flex h-full flex-col pb-20 pt-[calc(80vw-18px)] sm:pt-[calc(62.5vw-16px)] lg:justify-center lg:pb-14 lg:pt-8">
+        <div className="grid lg:max-w-[min(540px,40vw)]">
+          {slides.map((x, i) => (i === index ? null : <SlideText key={`ghost-${i}`} s={x} ghost />))}
+          <SlideText key={`txt-${index}`} s={s} />
         </div>
 
-        {/* controls */}
         {n > 1 && (
-          <div className="absolute inset-x-0 bottom-6 sm:bottom-7">
+          <div className="absolute inset-x-0 bottom-5 sm:bottom-6">
             <div className="wrap flex items-center justify-between gap-4">
               <ol className="flex items-center gap-1.5" aria-label="Slides">
                 {slides.map((x, i) => (
                   <li key={x.image + i}>
-                    <button
-                      type="button"
-                      onClick={() => go(i)}
-                      aria-label={`Slide ${i + 1}: ${x.name}`}
-                      aria-current={i === index || undefined}
-                      className="group grid h-6 place-items-center"
-                    >
-                      <span className={`relative block h-1 overflow-hidden rounded-full transition-all duration-500 ${i === index ? 'w-10 bg-white/25' : 'w-4 bg-white/35 group-hover:bg-white/60'}`}>
-                        {i === index && !hold && <span key={`p-${index}`} className="be-timer absolute inset-0 origin-left bg-white" style={{ animationDuration: `${ROTATE_MS}ms` }} />}
-                        {i === index && hold && <span className="absolute inset-0 bg-white" />}
+                    <button type="button" onClick={() => go(i)} aria-label={`Slide ${i + 1}: ${x.name}`} aria-current={i === index || undefined} className="group grid h-6 place-items-center">
+                      <span className={`relative block h-1 overflow-hidden rounded-full transition-all duration-500 ${i === index ? 'w-10 bg-ink/15' : 'w-4 bg-ink/20 group-hover:bg-ink/40'}`}>
+                        {i === index && !hold && <span key={`p-${index}`} className="be-timer absolute inset-0 origin-left bg-accent" style={{ animationDuration: `${ROTATE_MS}ms` }} />}
+                        {i === index && hold && <span className="absolute inset-0 bg-accent" />}
                       </span>
                     </button>
                   </li>
                 ))}
               </ol>
               <div className="flex items-center gap-2">
-                <span className="mr-1 hidden text-[13px] font-semibold tabular-nums text-white/60 sm:block">
+                <span className="mr-1 hidden rounded-md bg-white/90 px-2 py-1 text-[13px] font-semibold tabular-nums text-muted sm:block">
                   {String(index + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
                 </span>
-                <button type="button" onClick={() => go(index - 1)} aria-label="Previous slide" className="grid size-10 place-items-center rounded-lg bg-white/10 text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white hover:text-ink">
+                <button type="button" onClick={() => go(index - 1)} aria-label="Previous slide" className="hidden sm:grid size-10 place-items-center rounded-lg bg-white text-ink ring-1 ring-line transition hover:bg-ink hover:text-white hover:ring-ink">
                   <Icon name="arrow" size={16} strokeWidth={2.2} className="rotate-180" />
                 </button>
-                <button type="button" onClick={() => go(index + 1)} aria-label="Next slide" className="grid size-10 place-items-center rounded-lg bg-white/10 text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white hover:text-ink">
+                <button type="button" onClick={() => go(index + 1)} aria-label="Next slide" className="hidden sm:grid size-10 place-items-center rounded-lg bg-white text-ink ring-1 ring-line transition hover:bg-ink hover:text-white hover:ring-ink">
                   <Icon name="arrow" size={16} strokeWidth={2.2} />
                 </button>
               </div>
@@ -195,5 +155,46 @@ export function BrandHero({ slides }: { slides: HeroSlideView[] }) {
         )}
       </div>
     </section>
+  );
+}
+
+/** Label, headline, text and buttons of one slide. `ghost` copies are invisible and only reserve space. */
+function SlideText({ s, ghost = false }: { s: HeroSlideView; ghost?: boolean }) {
+  const anim = ghost ? '' : 'be-in';
+  return (
+    <div aria-hidden={ghost || undefined} className={`flex flex-col gap-4 pb-2 [grid-area:1/1] sm:gap-5 lg:pb-0 ${ghost ? 'invisible' : ''}`}>
+      <span className={`${anim} inline-flex w-fit items-center gap-2 rounded-md bg-chip px-3 py-1.5 text-[12.5px] font-semibold text-ink-2`} style={d(0)}>
+        <span className="size-1.5 rounded-full bg-accent" />
+        {s.label}
+      </span>
+      <h2 id={ghost ? undefined : 'hero-title'} className={`${anim} text-[clamp(32px,3.9vw,56px)] font-bold leading-[1.04] tracking-[-0.035em]`} style={d(0.08)}>
+        <span className="block">{s.title1}</span>
+        <span className="block text-accent">{s.title2}</span>
+      </h2>
+      <p className={`${anim} max-w-[500px] text-[15px] leading-relaxed text-muted sm:text-[17px]`} style={d(0.16)}>
+        {s.text}
+      </p>
+      <div className={`${anim} flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5`} style={d(0.24)}>
+        <a
+          href={waLink(`Hello Al Faiz, I would like a quote for ${s.name}:`)}
+          target="_blank"
+          rel="noopener"
+          tabIndex={ghost ? -1 : undefined}
+          className="pill pill-lg fx justify-between bg-accent text-white hover:brightness-110 max-sm:w-full"
+        >
+          Get a quote
+          <span className="pill-dot bg-white text-accent">
+            <Icon name="arrow" size={15} strokeWidth={2.4} />
+          </span>
+        </a>
+        <Link href={s.href} tabIndex={ghost ? -1 : undefined} prefetch={ghost ? false : undefined} className="pill pill-lg justify-center bg-white text-ink ring-1 ring-line transition hover:bg-chip hover:ring-ink/25 max-sm:w-full">
+          Explore {s.name}
+        </Link>
+      </div>
+      <a href={site.phoneHref} tabIndex={ghost ? -1 : undefined} className={`${anim} hidden w-fit items-center gap-2 text-[14px] font-semibold text-muted hover:text-ink sm:inline-flex`} style={d(0.3)}>
+        <Icon name="phone" size={15} />
+        Or call {site.phone}
+      </a>
+    </div>
   );
 }
