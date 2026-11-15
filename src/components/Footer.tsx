@@ -1,9 +1,13 @@
+'use client';
+
 import Link from 'next/link';
-import { footerRanges, site, waLink } from '@/data/site';
+import { waLink } from '@/data/site';
+import { useContent } from '@/lib/live-content';
 import { Icon } from './Icons';
 import { LogoMark } from './Logo';
 
 export function Footer() {
+  const { footerRanges, site } = useContent();
   const year = new Date().getFullYear();
   return (
     <footer id="contact" className="footer-gradient text-[#D3D5DA]">

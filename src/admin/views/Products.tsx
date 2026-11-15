@@ -3,12 +3,92 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/Icons';
 import { db, slugify } from '../sb';
-import { firstImage, patchProduct, useStore, type Img, type ProductLite, type ProductRow } from '../store';
+import { firstImage, patchCollection, patchProduct, useStore, type CollectionRow, type Img, type ProductLite, type ProductRow } from '../store';
 import { RichText } from '../RichText';
 import { Badge, Button, Card, Field, ImageInput, Input, MultiChoice, PageHeader, SaveBar, Select, Spinner, StringList, Textarea, Thumb, Toggle, cx, move, timeAgo, toast, useLeaveGuard, thumb } from '../ui';
 import { fail, go, SITE } from '../nav';
 
 const PAGE = 40;
+
+const NEW_BRAND = '__new__';
+
+/** Brand dropdown with “+ Add new brand…”: creates the brand right here and selects it. */
+function BrandSelect({ value, brands, onChange }: { value: string; brands: CollectionRow[]; onChange: (handle: string) => void }) {
+  const { collections } = useStore();
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const add = async () => {
+    const title = name.trim();
+    const handle = slugify(title);
+    if (!title || !handle) return toast('Type the brand name.', 'error');
+    const existing = brands.find((b) => b.handle === handle || b.title.toLowerCase() === title.toLowerCase());
+    if (existing) {
+      onChange(existing.handle);
+      setAdding(false);
+      setName('');
+      return toast(`${existing.title} already exists — selected.`);
+    }
+    setBusy(true);
+    try {
+      const rows = await db<CollectionRow[]>('collections', { method: 'POST', body: { handle, title, kind: 'brand', image: null, html: '', sort: collections.length, published: true } });
+      patchCollection(rows[0]);
+      onChange(rows[0].handle);
+      toast(`${title} added`);
+      setAdding(false);
+      setName('');
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Select
+        value={adding ? NEW_BRAND : value}
+        onChange={(e) => {
+          if (e.target.value === NEW_BRAND) setAdding(true);
+          else {
+            setAdding(false);
+            onChange(e.target.value);
+          }
+        }}
+        options={[{ value: '', label: 'No brand' }, ...brands.map((b) => ({ value: b.handle, label: b.title })), { value: NEW_BRAND, label: '+ Add new brand…' }]}
+      />
+      {adding && (
+        <div className="flex gap-2">
+          <Input
+            autoFocus
+            placeholder="New brand name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                add();
+              }
+            }}
+          />
+          <Button variant="primary" busy={busy} onClick={add}>
+            Add
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setAdding(false);
+              setName('');
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function ProductList({ query }: { query: URLSearchParams }) {
   const { products, collections, content } = useStore();
@@ -261,7 +341,7 @@ export function ProductEdit({ handle }: { handle: string }) {
                 <Input value={p.subtitle} onChange={(e) => set('subtitle', e.target.value)} />
               </Field>
               <Field label="Brand">
-                <Select value={p.brand_handle ?? ''} onChange={(e) => set('brand_handle', e.target.value || null)} options={[{ value: '', label: 'No brand' }, ...brands.map((b) => ({ value: b.handle, label: b.title }))]} />
+                <BrandSelect value={p.brand_handle ?? ''} brands={brands} onChange={(h) => set('brand_handle', h || null)} />
               </Field>
               <Field label="Page title for Google" help="Leave empty to use the name.">
                 <Input value={p.title === p.name ? '' : p.title} placeholder={p.name} onChange={(e) => set('title', e.target.value)} />

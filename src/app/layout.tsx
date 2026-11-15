@@ -9,6 +9,7 @@ import { FxRuntime } from '@/components/fx/FxRuntime';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { Loader } from '@/components/Loader';
+import { LiveContentProvider } from '@/lib/live-content';
 import { QuoteProvider } from '@/components/QuoteProvider';
 import { SiteChrome } from '@/components/SiteChrome';
 import { menuCollections, products } from '@/lib/catalog';
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               "try{var d=document.documentElement;d.classList.add('has-js');if(sessionStorage.getItem('fz-splash'))d.classList.add('no-splash');else{sessionStorage.setItem('fz-splash','1');setTimeout(function(){d.classList.add('no-splash')},4500)}}catch(e){}",
           }}
         />
+        <LiveContentProvider>
         <SiteChrome>
           <Loader />
           <a
@@ -68,6 +70,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <FxRuntime />
           </SiteChrome>
         </QuoteProvider>
+        </LiveContentProvider>
       </body>
     </html>
   );

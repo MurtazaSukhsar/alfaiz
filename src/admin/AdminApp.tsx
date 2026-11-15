@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/Icons';
 import { AuthError, auth, isAdmin } from './sb';
-import { loadAll, useStore } from './store';
+import { loadAll } from './store';
 import { sectionByKey } from './sections';
 import { Button, Field, Input, Spinner, Toasts, cx } from './ui';
 import { Dashboard } from './views/Dashboard';
@@ -12,7 +12,6 @@ import { ProductEdit, ProductList } from './views/Products';
 import { CollectionEdit, CollectionList } from './views/Collections';
 import { SectionEdit } from './views/SectionEdit';
 import { Featured } from './views/Featured';
-import { PublishView, usePending } from './views/Publish';
 import { BlogEdit, BlogList } from './views/Blog';
 
 type Phase = 'start' | 'login' | 'denied' | 'loading' | 'ready' | 'error';
@@ -199,15 +198,12 @@ const NAV: { group: string; items: NavItem[] }[] = [
     group: 'Other pages',
     items: [{ href: '#/blog', label: 'Blog', icon: 'quote', match: (p) => p.startsWith('/blog') }, sec('faqGroups', 'help'), sec('footer', 'menu')],
   },
-  { group: 'Website', items: [sec('settings', 'phone'), { href: '#/publish', label: 'Publish', icon: 'globe', match: (p) => p === '/publish' }] },
+  { group: 'Website', items: [sec('settings', 'phone')] },
 ];
 
 function Shell() {
   const route = useRoute();
   const [menu, setMenu] = useState(false);
-  const { admin } = useStore();
-  const pending = usePending(admin.last_publish);
-  const waiting = pending.products + pending.collections + pending.sections + pending.posts;
   useEffect(() => setMenu(false), [route.path]);
 
   const [, root, id] = route.path.split('/');
@@ -228,8 +224,6 @@ function Shell() {
       <BlogList />
     ) : root === 'featured' ? (
       <Featured />
-    ) : root === 'publish' ? (
-      <PublishView />
     ) : (
       <Dashboard />
     );
@@ -245,7 +239,6 @@ function Shell() {
               <a key={it.href} href={it.href} aria-current={on ? 'page' : undefined} className={cx('flex h-9 items-center gap-2.5 rounded-lg px-3 text-[14px] font-medium transition', on ? 'bg-ink text-white' : 'text-ink-2 hover:bg-chip hover:text-ink')}>
                 <Icon name={it.icon} size={16} />
                 <span className="flex-1 truncate">{it.label}</span>
-                {it.href === '#/publish' && waiting > 0 && <span className={cx('grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold', on ? 'bg-white text-ink' : 'bg-accent text-white')}>{waiting}</span>}
               </a>
             );
           })}
@@ -270,7 +263,6 @@ function Shell() {
         <Mark />
         <button type="button" onClick={() => setMenu(true)} aria-label="Open menu" className="relative grid size-10 place-items-center rounded-lg hover:bg-chip">
           <Icon name="menu" size={20} />
-          {waiting > 0 && <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-accent" />}
         </button>
       </header>
       {menu && (

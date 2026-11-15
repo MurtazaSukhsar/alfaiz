@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { site, waLink } from '@/data/site';
+import { waLink } from '@/data/site';
+import { useContent } from '@/lib/live-content';
 import type { Facet } from '@/lib/types';
 import { Icon } from './Icons';
 import { Logo } from './Logo';
@@ -20,6 +21,7 @@ const links = [
 
 export function Header({ categories, brands, total }: { categories: Facet[]; brands: Facet[]; total: number }) {
   const pathname = usePathname() || '/';
+  const { site } = useContent();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const { count, ready } = useQuote();

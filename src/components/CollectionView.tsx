@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { Facet, ListItem } from '@/lib/types';
 import { waLink } from '@/data/site';
+import { useHidden } from '@/lib/hidden';
 import { Icon } from './Icons';
 import { ProductCard } from './ProductCard';
 
@@ -17,6 +18,7 @@ export function CollectionView({
   brandFacets: Facet[];
   categoryFacets: Facet[];
 }) {
+  const hidden = useHidden();
   const [brands, setBrands] = useState<string[]>([]);
   const [cats, setCats] = useState<string[]>([]);
   const [q, setQ] = useState('');
@@ -34,6 +36,7 @@ export function CollectionView({
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     let out = items.filter(
       (p) =>
+        !hidden.has(p.handle) &&
         (!brands.length || (p.brandHandle !== null && brands.includes(p.brandHandle))) &&
         (!cats.length || p.cats.some((c) => cats.includes(c))) &&
         (!inStock || p.available) &&
@@ -43,7 +46,7 @@ export function CollectionView({
     if (sort === 'za') out = [...out].sort((a, b) => b.name.localeCompare(a.name));
     if (sort === 'new') out = [...out].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     return out;
-  }, [items, brands, cats, q, sort, inStock]);
+  }, [items, hidden, brands, cats, q, sort, inStock]);
 
   const activeCount = brands.length + cats.length + (inStock ? 1 : 0);
   const clear = () => {
@@ -184,7 +187,8 @@ export function CollectionView({
 
 function FacetGroup({ title, facets, selected, onToggle }: { title: string; facets: Facet[]; selected: string[]; onToggle: (h: string) => void }) {
   const [all, setAll] = useState(false);
-  const list = all ? facets : facets.slice(0, 8);
+  const cap = title === 'Category' ? Infinity : 8;
+  const list = all ? facets : facets.slice(0, cap);
   return (
     <fieldset className="mb-4 border-b border-line pb-4">
       <legend className="mb-2 text-base font-semibold">{title}</legend>
@@ -196,7 +200,7 @@ function FacetGroup({ title, facets, selected, onToggle }: { title: string; face
           </span>
         </label>
       ))}
-      {facets.length > 8 && (
+      {facets.length > cap && (
         <button type="button" onClick={() => setAll((v) => !v)} className="mt-1 min-h-10 text-sm font-semibold text-accent">
           {all ? 'Show less' : 'Show all'}
         </button>

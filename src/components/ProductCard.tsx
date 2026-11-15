@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Card } from '@/lib/types';
 import { imgUrl, priceLabel, srcSet } from '@/lib/format';
 import { AddToQuote } from './AddToQuote';
+import { Hidable } from './Hidable';
 import { Icon } from './Icons';
 
 export function ProductCard({ p, eager = false, flat = false }: { p: Card; eager?: boolean; flat?: boolean }) {
@@ -68,7 +69,9 @@ export function ProductGrid({ items, eagerFirst = 0 }: { items: Card[]; eagerFir
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
       {items.map((p, i) => (
-        <ProductCard key={p.handle} p={p} eager={i < eagerFirst} />
+        <Hidable key={p.handle} handle={p.handle}>
+          <ProductCard p={p} eager={i < eagerFirst} />
+        </Hidable>
       ))}
     </div>
   );

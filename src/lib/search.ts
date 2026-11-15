@@ -1,15 +1,19 @@
 // Client-side search over public/search-index.json (written by `npm run sync`).
+import { loadHidden } from './hidden';
 import type { SearchIndex } from './types';
 
 let cache: Promise<SearchIndex> | null = null;
 
 export function loadIndex(): Promise<SearchIndex> {
   if (!cache) {
-    cache = fetch('/search-index.json')
-      .then((r) => {
+    cache = Promise.all([
+      fetch('/search-index.json').then((r) => {
         if (!r.ok) throw new Error(`search index ${r.status}`);
         return r.json() as Promise<SearchIndex>;
-      })
+      }),
+      loadHidden(), // products hidden in the admin after the last build
+    ])
+      .then(([ix, hidden]) => (hidden.size ? { ...ix, products: ix.products.filter((p) => !hidden.has(p.h)) } : ix))
       .catch((e) => {
         cache = null;
         throw e;

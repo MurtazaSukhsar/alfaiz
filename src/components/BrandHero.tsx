@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { site, waLink } from '@/data/site';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { waLink } from '@/data/site';
+import { useContent } from '@/lib/live-content';
 import { Icon } from './Icons';
 
 export type HeroSlideView = {
@@ -37,13 +38,26 @@ const SIZES = '(min-width: 1024px) clamp(690px, 63vw, 1050px), 100vw';
  * that range.
  * Moves on its own every 6.5s; arrows, dots, keyboard and swipe also work.
  */
-export function BrandHero({ slides }: { slides: HeroSlideView[] }) {
+export function BrandHero({ titles }: { titles: Record<string, string> }) {
+  // slide text comes from the admin (live from Supabase); category names/links from the catalogue
+  const { hero } = useContent();
+  const slides = useMemo<HeroSlideView[]>(
+    () =>
+      hero.slides.map((x) => {
+        const t = titles[x.collection];
+        return { ...x, focus: x.focus || 'center', href: t ? `/collections/${x.collection}/` : '/collections/all/', name: t ?? 'all products' };
+      }),
+    [hero, titles],
+  );
   const [index, setIndex] = useState(0);
   const [hold, setHold] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const n = slides.length;
   const s = slides[index];
   const go = useCallback((i: number) => setIndex(((i % n) + n) % n), [n]);
+  useEffect(() => {
+    if (index >= n) setIndex(0);
+  }, [index, n]);
 
   useEffect(() => {
     if (hold || n < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -163,6 +177,7 @@ export function BrandHero({ slides }: { slides: HeroSlideView[] }) {
 
 /** Label, headline, text and buttons of one slide. `ghost` copies are invisible and only reserve space. */
 function SlideText({ s, ghost = false }: { s: HeroSlideView; ghost?: boolean }) {
+  const { site } = useContent();
   const anim = ghost ? '' : 'be-in';
   return (
     <div aria-hidden={ghost || undefined} className={`flex flex-col gap-4 pb-2 [grid-area:1/1] sm:gap-5 lg:pb-0 ${ghost ? 'invisible' : ''}`}>

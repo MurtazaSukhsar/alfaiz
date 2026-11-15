@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/Icons';
 import { Gallery, QuoteBox } from '@/components/ProductBuy';
+import { ProductGuard } from '@/components/Hidable';
 import { ProductGrid } from '@/components/ProductCard';
 import { Breadcrumbs, JsonLd } from '@/components/Section';
 import { site, waLink } from '@/data/site';
@@ -69,6 +70,7 @@ export default async function ProductPage({ params }: Params) {
         }}
       />
 
+      <ProductGuard handle={p.handle}>
       <div className="wrap pt-6">
         <Breadcrumbs
           items={[{ href: '/', label: 'Home' }, cat ? { href: `/collections/${cat.handle}/`, label: cat.title } : { href: '/collections/all/', label: 'Products' }, { label: p.name }]}
@@ -205,6 +207,7 @@ export default async function ProductPage({ params }: Params) {
           </div>
         </section>
       )}
+      </ProductGuard>
     </>
   );
 }

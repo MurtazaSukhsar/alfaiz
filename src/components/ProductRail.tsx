@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRef } from 'react';
+import { useHidden } from '@/lib/hidden';
 import type { Card } from '@/lib/types';
 import { Icon } from './Icons';
 import { ProductCard } from './ProductCard';
@@ -9,6 +10,7 @@ import { ProductCard } from './ProductCard';
 /** A titled, horizontally scrolling row of product cards (swipe on phones, arrows on desktop). */
 export function ProductRail({ title, href, count, items }: { title: string; href: string; count: number; items: Card[] }) {
   const track = useRef<HTMLDivElement>(null);
+  const hidden = useHidden();
   const scroll = (dir: 1 | -1) => {
     const el = track.current;
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: 'smooth' });
@@ -38,7 +40,7 @@ export function ProductRail({ title, href, count, items }: { title: string; href
           ref={track}
           className="-mx-[clamp(16px,4vw,24px)] flex snap-x snap-mandatory scroll-px-[clamp(16px,4vw,24px)] gap-3 overflow-x-auto px-[clamp(16px,4vw,24px)] pb-2 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden"
         >
-          {items.map((p) => (
+          {items.filter((p) => !hidden.has(p.handle)).map((p) => (
             <div key={p.handle} className="flex w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[calc((100%-64px)/5)]">
               <ProductCard p={p} />
             </div>

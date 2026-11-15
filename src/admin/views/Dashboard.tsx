@@ -6,14 +6,10 @@ import { firstImage, reloadEverything, useStore } from '../store';
 import { Button, Card, PageHeader, Thumb, timeAgo, toast } from '../ui';
 import { useState } from 'react';
 import { fail } from '../nav';
-import { usePending, usePublish } from './Publish';
 import { auth } from '../sb';
 
 export function Dashboard() {
   const { products, collections, contentUpdated } = useStore();
-  const { admin, busy, publish } = usePublish();
-  const pending = usePending(admin.last_publish);
-  const total = pending.products + pending.collections + pending.sections + pending.posts;
   const recent = [...products].sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || '')).slice(0, 6);
   const stats: { label: string; value: number; href: string; icon: IconName }[] = [
     { label: 'Products on website', value: products.filter((p) => p.published).length, href: '#/products?s=visible', icon: 'box' },
@@ -28,7 +24,7 @@ export function Dashboard() {
     <>
       <PageHeader
         title={`Welcome${name ? `, ${name}` : ''}`}
-        desc="Edit products, brands, categories and every section of the home page. Save as you go, then press Publish to update the website."
+        desc="Edit products, brands, categories and every section of the home page. Changes go live on the website automatically."
         actions={
           <Button
             size="sm"
@@ -51,16 +47,6 @@ export function Dashboard() {
           </Button>
         }
       />
-
-      <div className="mb-4 flex flex-col gap-3 rounded-xl bg-ink p-5 text-white sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <span className="text-[16px] font-semibold">{pending.never ? 'Save your changes, then publish to update the website' : total ? `${total} saved change${total > 1 ? 's' : ''} not on the website yet` : 'The website is up to date'}</span>
-          <span className="text-[13px] text-white/65">Last published {admin.last_publish ? timeAgo(admin.last_publish) : '— never from the admin'}</span>
-        </div>
-        <Button variant="outline" icon="arrow" busy={busy} disabled={!total && !pending.never} onClick={publish} className="bg-white">
-          Publish to website
-        </Button>
-      </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
