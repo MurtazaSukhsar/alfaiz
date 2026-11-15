@@ -23,18 +23,12 @@ export function Header({ categories, brands, total }: { categories: Facet[]; bra
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const { count, ready } = useQuote();
-  const [searchOpen, setSearchOpen] = useState(false); // phones/tablets only
   const [menuOpen, setMenuOpen] = useState(false); // phones/tablets only
 
   // close the mobile panels when the page changes
   useEffect(() => {
     setMenuOpen(false);
-    setSearchOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    if (searchOpen) inputRef.current?.focus();
-  }, [searchOpen]);
 
   // "/" jumps to search, like most modern stores
   useEffect(() => {
@@ -60,28 +54,16 @@ export function Header({ categories, brands, total }: { categories: Facet[]; bra
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#E6E7E4] bg-white lg:bg-white/95 lg:backdrop-blur-md">
-        <div className="wrap flex flex-wrap items-center gap-x-2 py-2.5 sm:gap-x-4 lg:h-[72px] lg:flex-nowrap lg:py-0">
+        <div className="wrap flex flex-nowrap items-center gap-x-2.5 py-2.5 sm:gap-x-4 lg:h-[72px] lg:py-0">
           <Logo />
 
           <div className="ml-2 hidden lg:block xl:ml-4">{nav}</div>
 
-          <div className={`${searchOpen ? 'block' : 'hidden'} order-last w-full pb-1 pt-2.5 lg:order-none lg:ml-auto lg:block lg:w-[220px] lg:p-0 xl:w-[260px]`}>
+          <div className="min-w-0 flex-1 lg:ml-auto lg:w-[220px] lg:flex-none xl:w-[260px]">
             <SearchBox query={query} setQuery={setQuery} inputRef={inputRef} />
           </div>
 
-          <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5 lg:ml-0">
-            <button
-              type="button"
-              onClick={() => {
-                setSearchOpen((v) => !v);
-                setMenuOpen(false);
-              }}
-              aria-label={searchOpen ? 'Close search' : 'Search products'}
-              aria-expanded={searchOpen}
-              className="icon-btn lg:hidden"
-            >
-              <Icon name={searchOpen ? 'x' : 'search'} size={19} strokeWidth={1.9} />
-            </button>
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
             <a href={site.phoneHref} aria-label={`Call ${site.phone}`} title={site.phone} className="icon-btn hidden sm:grid">
               <Icon name="phone" size={18} strokeWidth={1.8} />
             </a>
@@ -104,7 +86,6 @@ export function Header({ categories, brands, total }: { categories: Facet[]; bra
               type="button"
               onClick={() => {
                 setMenuOpen((v) => !v);
-                setSearchOpen(false);
               }}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
@@ -197,7 +178,7 @@ function MainNav({
 
 function ProductsMenu({ categories, brands, total }: { categories: Facet[]; brands: Facet[]; total: number }) {
   return (
-    <div className="invisible absolute -left-24 top-full z-50 hidden w-[720px] pt-[22px] opacity-0 transition-opacity duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 lg:block">
+    <div className="invisible absolute -left-24 top-full z-50 hidden w-[720px] pt-[22px] opacity-0 transition-opacity duration-150 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100 group-hover:visible group-hover:opacity-100 lg:block">
       <div className="grid grid-cols-[2fr_1fr] gap-6 rounded-lg border border-line bg-white p-5 shadow-[0_24px_48px_rgba(21,23,26,.14)]">
         <div>
           <p className="eyebrow mb-3 text-muted">Categories</p>

@@ -4,12 +4,15 @@ import type { QuoteItem } from './types';
 /** Shopify CDN images accept ?width= — ask for the size we actually need. */
 export function imgUrl(src: string, width: number): string {
   if (!src) return '';
+  // Cloudinary: add a width to the transformation (…/upload/f_auto,q_auto/… -> …/upload/f_auto,q_auto,w_500/…)
+  if (/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(src)) return src.replace(/\/upload\/(?:[a-z]_[^/]*\/)?/, `/upload/f_auto,q_auto,w_${width}/`);
   if (!/cdn\.shopify\.com|\/cdn\/shop\//.test(src)) return src;
   const base = src.replace(/([?&])width=\d+(&|$)/, '$1').replace(/[?&]$/, '');
   return `${base}${base.includes('?') ? '&' : '?'}width=${width}`;
 }
 
 export function srcSet(src: string, widths: number[]): string | undefined {
+  if (/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(src)) return widths.map((w) => `${imgUrl(src, w)} ${w}w`).join(', ');
   if (!/cdn\.shopify\.com|\/cdn\/shop\//.test(src)) return undefined;
   return widths.map((w) => `${imgUrl(src, w)} ${w}w`).join(', ');
 }

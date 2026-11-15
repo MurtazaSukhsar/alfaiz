@@ -1,1 +1,40 @@
-{}
+{
+ "settings": {
+  "url": "https://www.alfaizhardware.com",
+  "city": "Sharjah",
+  "name": "Al Faiz Electric & Hardware",
+  "email": "alfaizinfo@gmail.com",
+  "hours": "Mon-Sat 8:00 am - 8:00 pm, Sunday closed.",
+  "legal": "Al Faiz Electric & Hardware TR. L.L.C.",
+  "phone": "+971 55 858 4900",
+  "short": "Al Faiz Hardware",
+  "since": 2019,
+  "email2": "hasanalfaiztr@gmail.com",
+  "street": "238 S115, BMW Road, Industrial Area 1",
+  "country": "United Arab Emirates",
+  "mapsUrl": "https://maps.google.com/?q=8C92%2BM4%20Sharjah",
+  "mapEmbed": "https://maps.google.com/maps?q=8C92%2BM4%20Sharjah&z=16&output=embed",
+  "whatsapp": "971558584900",
+  "instagram": "https://www.instagram.com/alfaiz.tools/",
+  "announcements": [
+   "Your one-stop online store for tools and equipment in the UAE",
+   "Supplying quality tools & equipment to businesses across the GCC"
+  ],
+  "exportCountries": [
+   "Oman",
+   "Saudi Arabia",
+   "Iraq",
+   "the Maldives",
+   "Congo",
+   "Kenya",
+   "Mauritius"
+  ],
+  "instagramHandle": "@alfaiz.tools",
+  "popularSearches": [
+   "DeWALT",
+   "Makita",
+   "Compressor",
+   "Non-sparking"
+  ]
+ }
+}

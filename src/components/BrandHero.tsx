@@ -24,7 +24,10 @@ const FOCUS = { left: '4% 50%', center: '50% 50%', right: '96% 50%' } as const;
 /** Built-in banners (/images/banners/name.webp, 2400 × 1600) also exist at 1920 and 1280px wide,
  *  plus a phone crop without the white side (-m1200 / -m800, 5:4). */
 const isBuiltIn = (src: string) => /^\/images\/banners\/[\w-]+\.webp$/.test(src) && !/-m?\d+\.webp$/.test(src);
-const v = (src: string, suffix: string) => src.replace(/\.webp$/, `-${suffix}.webp`);
+/** Banners live on Cloudinary (alfaiz/banners/<name>); the phone crop (5:4, products on the right) is made on the fly. */
+const CLD = 'https://res.cloudinary.com/o29bwz7m/image/upload';
+const bannerId = (src: string) => src.replace(/^\/images\/banners\/([\w-]+)\.webp$/, 'alfaiz/banners/$1');
+const cld = (src: string, t: string) => `${CLD}/${t}/${bannerId(src)}`;
 /** Desktop: the photo is as tall as the hero (clamp(460px, 42vw, 700px)) and 3:2, so 1.5× as wide. */
 const SIZES = '(min-width: 1024px) clamp(690px, 63vw, 1050px), 100vw';
 
@@ -99,16 +102,16 @@ export function BrandHero({ slides }: { slides: HeroSlideView[] }) {
       {slides.map((x, i) =>
         !wanted(i) ? null : (
           <picture key={x.image + i}>
-            {isBuiltIn(x.image) && <source media="(max-width: 639px)" srcSet={`${v(x.image, 'm800')} 800w, ${v(x.image, 'm1200')} 1200w`} sizes="100vw" />}
-            {isBuiltIn(x.image) && <source srcSet={`${v(x.image, '1280')} 1280w, ${v(x.image, '1920')} 1920w, ${x.image} 2400w`} sizes={SIZES} />}
+            {isBuiltIn(x.image) && <source media="(max-width: 639px)" srcSet={`${cld(x.image, 'c_fill,ar_5:4,g_east,w_800,f_auto,q_auto')} 800w, ${cld(x.image, 'c_fill,ar_5:4,g_east,w_1200,f_auto,q_auto')} 1200w`} sizes="100vw" />}
+            {isBuiltIn(x.image) && <source srcSet={`${cld(x.image, 'w_1280,f_auto,q_auto')} 1280w, ${cld(x.image, 'f_auto,q_auto')} 1536w`} sizes={SIZES} />}
             <img
-              src={x.image}
+              src={isBuiltIn(x.image) ? cld(x.image, 'f_auto,q_auto') : x.image}
               alt={i === index ? `${x.name} from Al Faiz Hardware` : ''}
               aria-hidden={i !== index}
               fetchPriority={i === 0 ? 'high' : 'low'}
               decoding="async"
               style={{ '--fx': FOCUS[x.focus] || FOCUS.center } as CSSProperties}
-              className={`absolute inset-x-0 top-0 -z-20 h-[80vw] w-full object-cover [object-position:var(--fx)] transition-opacity duration-700 ease-out sm:h-[62.5vw] lg:inset-0 lg:h-full lg:object-contain lg:[object-position:100%_50%] lg:[mask-image:linear-gradient(90deg,transparent_0%,#000_14%)] ${i === index ? 'opacity-100' : 'opacity-0'}`}
+              className={`absolute inset-x-0 top-0 -z-20 h-[80vw] w-full object-cover [object-position:var(--fx)] transition-opacity duration-700 ease-out sm:h-[62.5vw] lg:inset-0 lg:h-full lg:object-contain lg:[object-position:100%_50%] hero-photo ${i === index ? 'opacity-100' : 'opacity-0'}`}
             />
           </picture>
         ),
@@ -187,7 +190,7 @@ function SlideText({ s, ghost = false }: { s: HeroSlideView; ghost?: boolean }) 
             <Icon name="arrow" size={15} strokeWidth={2.4} />
           </span>
         </a>
-        <Link href={s.href} tabIndex={ghost ? -1 : undefined} prefetch={ghost ? false : undefined} className="pill pill-lg justify-center bg-white text-ink ring-1 ring-line transition hover:bg-chip hover:ring-ink/25 max-sm:w-full">
+        <Link href={s.href} tabIndex={ghost ? -1 : undefined} prefetch={ghost ? false : true} className="pill pill-lg justify-center bg-white text-ink ring-1 ring-line transition hover:bg-chip hover:ring-ink/25 max-sm:w-full">
           Explore {s.name}
         </Link>
       </div>

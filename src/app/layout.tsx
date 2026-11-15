@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { preconnect, prefetchDNS } from 'react-dom';
 import '@fontsource-variable/outfit';
 import './globals.css';
 import { ChatWidget } from '@/components/ChatWidget';
@@ -32,6 +33,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#15171A' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  // Open the connection to the image CDN (Cloudinary) and to Supabase before the first image / request needs it.
+  preconnect('https://res.cloudinary.com', { crossOrigin: 'anonymous' });
+  prefetchDNS('https://gwtpayzrhcgvdppmcixy.supabase.co');
   const menu = menuCollections();
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>

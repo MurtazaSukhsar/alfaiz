@@ -85,14 +85,14 @@ export function SearchBox({
   const nCols = res?.collections.length ?? 0;
 
   return (
-    <div ref={boxRef} className="relative">
+    <div ref={boxRef} className="lg:relative">
       <form
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
           submit();
         }}
-        className="beam flex h-11 items-center gap-2 rounded-lg border border-transparent bg-chip pl-4 pr-1.5 transition hover:bg-[#ebece8] focus-within:border-line focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(21,23,26,.06)] lg:h-10"
+        className="beam flex h-10 items-center gap-2 rounded-lg border border-transparent bg-chip pl-3 pr-1.5 sm:h-11 sm:pl-4 transition hover:bg-[#ebece8] focus-within:border-line focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(21,23,26,.06)] lg:h-10"
       >
         <Icon name="search" size={17} strokeWidth={2} className="shrink-0 text-muted" />
         <label htmlFor="site-search" className="sr-only">
@@ -144,7 +144,7 @@ export function SearchBox({
           id="search-results"
           role="listbox"
           aria-label="Search suggestions"
-          className="anim-drop absolute inset-x-0 top-[calc(100%+10px)] lg:left-auto lg:w-[460px] z-50 flex max-h-[min(480px,70vh)] flex-col gap-1 overflow-y-auto rounded-[10px] border border-line bg-white p-2.5 shadow-[0_18px_40px_rgba(21,23,26,.14)]"
+          className="anim-drop absolute inset-x-0 top-[calc(100%+6px)] mx-3 sm:mx-5 lg:mx-0 lg:top-[calc(100%+10px)] lg:left-auto lg:w-[460px] z-50 flex max-h-[min(480px,70vh)] flex-col gap-1 overflow-y-auto rounded-[10px] border border-line bg-white p-2.5 shadow-[0_18px_40px_rgba(21,23,26,.14)]"
         >
           {!res && !failed && <p className="px-3 py-4 text-sm text-muted">Searching…</p>}
           {failed && <p className="px-3 py-4 text-sm text-muted">Search is unavailable right now — press Enter to see results.</p>}
