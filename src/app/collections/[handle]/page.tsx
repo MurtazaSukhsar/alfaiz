@@ -91,7 +91,7 @@ export default async function CollectionPage({ params }: Params) {
 
       <section className="py-10">
         <div className="wrap">
-          <CollectionView items={list.map(toListItem)} brandFacets={facets.brands} categoryFacets={facets.categories} />
+          <CollectionView key={handle} items={list.map(toListItem)} brandFacets={facets.brands} categoryFacets={facets.categories} />
         </div>
       </section>
 
