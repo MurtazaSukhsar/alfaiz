@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { preconnect, prefetchDNS } from 'react-dom';
 import '@fontsource-variable/outfit';
 import './globals.css';
+import { AnnouncementBar } from '@/components/AnnouncementBar';
 import { ChatWidget } from '@/components/ChatWidget';
 import { FxRuntime } from '@/components/fx/FxRuntime';
 import { Footer } from '@/components/Footer';
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </SiteChrome>
         <QuoteProvider>
           <SiteChrome>
+            <AnnouncementBar />
             <Header categories={menu.categories} brands={menu.brands} total={products.length} />
           </SiteChrome>
           <main id="main">{children}</main>
