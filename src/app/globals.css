@@ -914,6 +914,13 @@
     opacity: 1;
   }
 }
+/* touch screens have no cursor to follow: drop the glow layers so they can never interfere with taps */
+@media (hover: none), (pointer: coarse) {
+  .spot::before,
+  .spot::after {
+    display: none;
+  }
+}
 
 /* Border-beam search: a light travels round the search field */
 @property --beam-a {

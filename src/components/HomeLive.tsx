@@ -63,7 +63,7 @@ export function CategoriesLive({ lite, thumbs }: { lite: CollectionLite; thumbs:
         <ul className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:grid-cols-7">
           {tiles.map((t) => (
             <li key={t.handle} className="reveal">
-              <Link
+              <a
                 href={`/collections/${t.handle}/`}
                 className="spot group flex h-full flex-col items-center gap-2 rounded-[10px] bg-white p-2 pb-3 text-center ring-1 ring-line-soft transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_32px_-20px_rgba(21,23,26,.45)] hover:ring-accent/40 sm:p-3 sm:pb-4"
               >
@@ -77,7 +77,7 @@ export function CategoriesLive({ lite, thumbs }: { lite: CollectionLite; thumbs:
                   />
                 </span>
                 <span className="text-[12.5px] font-semibold leading-tight text-ink sm:text-[14px]">{t.title}</span>
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
