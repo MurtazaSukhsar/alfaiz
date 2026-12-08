@@ -7,7 +7,7 @@ export function SizePicker({ handle }: { handle: string }) {
   if (!g) return null;
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm font-semibold">Choose size</span>
+      <span className="text-sm font-semibold">Select size</span>
       <ul className="flex flex-wrap gap-2">
         {g.items.map((i) => {
           const on = i.handle === handle;

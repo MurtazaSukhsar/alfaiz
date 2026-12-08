@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/Icons';
 import { LiveProductPage } from '@/components/LiveProductPage';
-import { Gallery, QuoteBox } from '@/components/ProductBuy';
+import { Gallery, QuoteBox, SizeProvider } from '@/components/ProductBuy';
 import { ProductGuard } from '@/components/Hidable';
 import { ProductGrid } from '@/components/ProductCard';
 import { Breadcrumbs, JsonLd } from '@/components/Section';
@@ -103,6 +103,7 @@ export default async function ProductPage({ params }: Params) {
         <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
           <Gallery images={p.images} name={title} />
 
+          <SizeProvider>
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">
               {p.brand &&
@@ -121,7 +122,6 @@ export default async function ProductPage({ params }: Params) {
               </span>
             </div>
 
-            <SizePicker handle={p.handle} />
 
             {p.variants.length > 1 && (
               <div className="flex flex-col gap-2">
@@ -156,7 +156,7 @@ export default async function ProductPage({ params }: Params) {
               </div>
             )}
 
-            <QuoteBox item={{ handle: p.handle, name: p.name, brand: p.brand, image: p.images[0]?.src ?? '' }} price={p.price} available={p.available} sizes={sizesFor(p.handle)} />
+            <QuoteBox item={{ handle: p.handle, name: p.name, brand: p.brand, image: p.images[0]?.src ?? '' }} price={p.price} available={p.available} sizes={sizesFor(p.handle)} picker={<SizePicker handle={p.handle} />} />
 
             <ul className="flex flex-col gap-3.5 text-sm text-ink-2">
               <li className="flex items-start gap-3">
@@ -179,6 +179,7 @@ export default async function ProductPage({ params }: Params) {
               </li>
             </ul>
           </div>
+          </SizeProvider>
         </div>
       </section>
 

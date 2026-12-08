@@ -111,6 +111,47 @@ export const sizeGroups: SizeGroup[] = [
       { handle: 'vlx-high-pressure-washer-diesel-10hp-248bar-model-vd260', label: 'Diesel · 10HP · 248 bar · VD260' },
     ],
   },
+  {
+    id: 'dewalt-sds-drill-bit',
+    title: 'DeWalt SDS Drill Bit',
+    range: '23 sizes · 6 to 22 mm',
+    items: [
+      { handle: 'dewalt-sds-drill-bit-6mm-x-110mm-concrete-masonry-hammer-drill-bit-uae', label: '6 mm × 110 mm' },
+      { handle: 'dewalt-sds-drill-bit-6mm-x-160mm-concrete-masonry-hammer-drill-bit-uae', label: '6 mm × 160 mm' },
+      { handle: 'dewalt-sds-drill-bit-6mm-x-210mm-concrete-masonry-hammer-drill-bit-uae', label: '6 mm × 210 mm' },
+      { handle: 'dewalt-sds-drill-bit-6mm-x-260mm-concrete-masonry-hammer-drill-bit-uae', label: '6 mm × 260 mm' },
+      { handle: 'dewalt-sds-drill-bit-8mm-x-110mm-concrete-masonry-hammer-drill-bit-uae', label: '8 mm × 110 mm' },
+      { handle: 'dewalt-sds-drill-bit-8mm-x-160mm-concrete-masonry-hammer-drill-bit-uae', label: '8 mm × 160 mm' },
+      { handle: 'dewalt-sds-drill-bit-8mm-x-260mm-concrete-masonry-hammer-drill-bit-uae', label: '8 mm × 260 mm' },
+      { handle: 'dewalt-sds-drill-bit-8mm-x-300mm-concrete-masonry-hammer-drill-bit-uae', label: '8 mm × 300 mm' },
+      { handle: 'dewalt-sds-drill-bit-10mm-x-110mm-concrete-masonry-hammer-drill-bit-uae', label: '10 mm × 110 mm' },
+      { handle: 'dewalt-sds-drill-bit-10mm-x-160mm-concrete-masonry-hammer-drill-bit-uae', label: '10 mm × 160 mm' },
+      { handle: 'dewalt-sds-drill-bit-10mm-x-260mm-concrete-masonry-hammer-drill-bit-uae', label: '10 mm × 260 mm' },
+      { handle: 'dewalt-sds-drill-bit-10mm-x-300mm-concrete-masonry-hammer-drill-bit-uae', label: '10 mm × 300 mm' },
+      { handle: 'dewalt-sds-drill-bit-12mm-x-160mm-concrete-masonry-hammer-drill-bit-uae', label: '12 mm × 160 mm' },
+      { handle: 'dewalt-sds-drill-bit-12mm-x-210mm-concrete-masonry-hammer-drill-bit-uae', label: '12 mm × 210 mm' },
+      { handle: 'dewalt-sds-drill-bit-12mm-x-260mm-concrete-masonry-hammer-drill-bit-uae', label: '12 mm × 260 mm' },
+      { handle: 'dewalt-sds-drill-bit-12mm-x-300mm-concrete-masonry-hammer-drill-bit-uae', label: '12 mm × 300 mm' },
+      { handle: 'dewalt-sds-drill-bit-14mm-x-160mm-concrete-masonry-hammer-drill-bit-uae', label: '14 mm × 160 mm' },
+      { handle: 'dewalt-sds-drill-bit-14mm-x-210mm-concrete-masonry-hammer-drill-bit-uae', label: '14 mm × 210 mm' },
+      { handle: 'dewalt-sds-drill-bit-14mm-x-310mm-concrete-masonry-hammer-drill-bit-uae', label: '14 mm × 300 mm' },
+      { handle: 'dewalt-sds-drill-bit-20mm-x-250mm-concrete-masonry-hammer-drill-bit-uae', label: '20 mm × 250 mm' },
+      { handle: 'dewalt-sds-drill-bit-20mm-x-340mm-concrete-masonry-hammer-drill-bit-uae', label: '20 mm × 340 mm' },
+      { handle: 'dewalt-sds-drill-bit-22mm-x-340mm-concrete-masonry-hammer-drill-bit-uae', label: '22 mm × 340 mm' },
+      { handle: 'dewalt-sds-drill-bit-22mm-x-540mm-extra-long-concrete-masonry-drill-bit-uae', label: '22 mm × 540 mm' },
+    ],
+  },
+  {
+    id: 'texmo-tdwmp-4-inch',
+    title: 'Texmo TDWMP 4-Inch Submersible Pump Motor',
+    range: '4 models · 0.75 to 2.2 kW',
+    items: [
+      { handle: 'texmo-tdwmp-4-8-0-75-4-inch-domestic-borewell-submersible-pump-motor-0-75kw-1hp-8-stage-energy-efficient-deep-well-water-pump-buy-in-uae-al-faiz-hardware', label: '0.75 kW · 1 HP · 8 stage' },
+      { handle: 'texmo-tdwmp-4-12-1-1-4-inch-deep-well-submersible-pump-motor-1-1kw-1-5hp-12-stage-borewell-water-pump-buy-in-uae-al-faiz-hardware', label: '1.1 kW · 1.5 HP · 12 stage' },
+      { handle: 'texmo-tdwmp-4-16-1-5-4-inch-deep-well-submersible-pump-motor-1-5kw-2hp-16-stage-high-head-borewell-water-pump-buy-in-uae-al-faiz-hardware', label: '1.5 kW · 2 HP · 16 stage' },
+      { handle: 'texmo-tdwmp-4-24-2-2-4-inch-deep-well-submersible-pump-motor-2-2kw-3hp-24-stage-ultra-high-head-borewell-water-pump-buy-in-uae-al-faiz-hardware', label: '2.2 kW · 3 HP · 24 stage' },
+    ],
+  },
 ];
 
 const byHandle = new Map<string, SizeGroup>();
@@ -121,6 +162,13 @@ export const groupOf = (handle: string): SizeGroup | undefined => byHandle.get(h
 /** One product sold in several sizes (one page). The visitor picks the size on the page and it goes into the cart and WhatsApp message. */
 const productSizes: Record<string, string[]> = {
   'galvanised-thread-bar-6mm-to-24mm': ['6 mm', '8 mm', '10 mm', '12 mm', '14 mm', '16 mm', '18 mm', '20 mm', '22 mm', '24 mm'],
+  'uken-sds-drill-bits-5mm-30mm-concrete-masonry-hammer-drill-bit-supplier-uae': ['5 mm', '5.5 mm', '6 mm', '6.5 mm', '7 mm', '8 mm', '9 mm', '10 mm', '11 mm', '12 mm', '13 mm', '14 mm', '15 mm', '16 mm', '18 mm', '20 mm', '22 mm', '24 mm', '25 mm', '26 mm', '28 mm', '30 mm'],
+  'hss-taper-shank-drill-bits-12mm-35mm-heavy-duty-metal-drill-bit-supplier-uae': ['12 mm', '12.5 mm', '13 mm', '13.5 mm', '14 mm', '14.5 mm', '15 mm', '15.5 mm', '16 mm', '16.5 mm', '17 mm', '17.5 mm', '18 mm', '18.5 mm', '19 mm', '19.5 mm', '20 mm', '20.5 mm', '21 mm', '21.5 mm', '22 mm', '22.5 mm', '23 mm', '23.5 mm', '24 mm', '24.5 mm', '25 mm', '25.5 mm', '26 mm', '26.5 mm', '27 mm', '27.5 mm', '28 mm', '28.5 mm', '29 mm', '29.5 mm', '30 mm', '30.5 mm', '31 mm', '31.5 mm', '32 mm', '32.5 mm', '33 mm', '33.5 mm', '34 mm', '34.5 mm', '35 mm'],
+  'flat-wood-drill-bits-6mm-40mm-spade-paddle-bit-supplier-uae': ['6 mm', '7 mm', '8 mm', '9 mm', '10 mm', '11 mm', '12 mm', '14 mm', '16 mm', '18 mm', '20 mm', '22 mm', '25 mm', '28 mm', '32 mm', '35 mm', '40 mm'],
+  'hss-cobalt-drill-bits-2mm-16mm-heavy-duty-metal-drill-bit-supplier-uae': ['2.0 mm', '2.5 mm', '2.8 mm', '3.0 mm', '3.2 mm', '3.5 mm', '3.8 mm', '4.0 mm', '4.2 mm', '4.5 mm', '4.8 mm', '5.0 mm', '5.2 mm', '5.5 mm', '5.8 mm', '6.0 mm', '6.5 mm', '6.8 mm', '7.0 mm', '7.5 mm', '8.0 mm', '8.5 mm', '9.0 mm', '9.5 mm', '10.0 mm', '10.5 mm', '11.0 mm', '11.5 mm', '12.0 mm', '12.5 mm', '13.0 mm', '14.0 mm', '15.0 mm', '16.0 mm'],
+  'non-sparking-allen-key-heavy-duty-explosion-proof-hex-key-industrial-safety-tool-2mm-to-16mm-uae-al-faiz-hardware-sharjah': ['2 mm', '3 mm', '4 mm', '5 mm', '6 mm', '7 mm', '8 mm', '9 mm', '10 mm', '11 mm', '12 mm', '14 mm', '15 mm', '16 mm'],
+  'non-sparking-adjustable-wrench-aluminium-bronze-heavy-duty-adjustable-spanner-4-inch-to-24-inch-industrial-safety-hand-tool-uae-al-faiz-hardware-sharjah': ['4 inch', '6 inch', '8 inch', '10 inch', '12 inch', '15 inch', '18 inch', '24 inch'],
+  'clarke-chain-pulley-block-1-ton-to-5-ton-manual-hoist-3m-chain': ['1 ton', '2 ton', '3 ton', '5 ton'],
 };
 
 export const sizesFor = (handle: string): string[] => productSizes[handle] ?? [];

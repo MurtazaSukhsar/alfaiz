@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { site, waLink } from '@/data/site';
 import { fullName, imgUrl, priceLabel } from '@/lib/format';
 import type { Img } from '@/lib/types';
@@ -48,21 +48,62 @@ export function Gallery({ images, name }: { images: Img[]; name: string }) {
   );
 }
 
+
+type SizeCtx = { size: string; setSize: (s: string) => void; needSize: boolean; setNeedSize: (b: boolean) => void };
+const SizeContext = createContext<SizeCtx>({ size: '', setSize: () => {}, needSize: false, setNeedSize: () => {} });
+
+/** Wraps the product info column so the size buttons (under the stock line) and the cart box share one choice. */
+export function SizeProvider({ children }: { children: ReactNode }) {
+  const [size, setSize] = useState('');
+  const [needSize, setNeedSize] = useState(false);
+  return <SizeContext.Provider value={{ size, setSize, needSize, setNeedSize }}>{children}</SizeContext.Provider>;
+}
+
+/** "Select size" buttons for a product sold in several sizes on one page. Same place as the linked size picker. */
+export function SizeChooser({ sizes }: { sizes: string[] }) {
+  const { size, setSize, needSize, setNeedSize } = useContext(SizeContext);
+  if (!sizes.length) return null;
+  return (
+    <div id="size-chooser" className="flex flex-col gap-2" role="group" aria-label="Select size">
+      <span className="text-sm font-semibold">Select size</span>
+      <div className="flex flex-wrap gap-2">
+        {sizes.map((s) => (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={size === s}
+            onClick={() => {
+              setSize(s);
+              setNeedSize(false);
+            }}
+            className={`rounded-lg border px-3 py-1.5 text-sm transition ${size === s ? 'border-ink bg-ink font-semibold text-white' : 'border-line bg-white text-ink hover:border-ink'}`}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+      {needSize && <span className="text-sm font-medium text-accent">Please select a size first.</span>}
+    </div>
+  );
+}
+
 export function QuoteBox({
   item,
   price,
   available,
   sizes = [],
+  picker,
 }: {
   item: { handle: string; name: string; brand: string; image: string };
   price: number;
   available: boolean;
   /** sizes the visitor must choose from (one product, several sizes) */
   sizes?: string[];
+  /** size/model links for products listed as separate pages (see SizePicker) */
+  picker?: ReactNode;
 }) {
   const [qty, setQty] = useState(1);
-  const [size, setSize] = useState('');
-  const [needSize, setNeedSize] = useState(false);
+  const { size, setNeedSize } = useContext(SizeContext);
   const [added, setAdded] = useState(false);
   const { add } = useQuote();
   const title = fullName(item.name, item.brand) + (size ? ` – ${size}` : '');
@@ -79,29 +120,8 @@ export function QuoteBox({
         </span>
       </div>
 
-      {sizes.length > 0 && (
-        <div className="flex flex-col gap-2" role="group" aria-label="Choose size">
-          <span className="text-sm font-medium">Size</span>
-          <div className="flex flex-wrap gap-2">
-            {sizes.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={size === s}
-                onClick={() => {
-                  setSize(s);
-                  setNeedSize(false);
-                  setAdded(false);
-                }}
-                className={`rounded-lg border px-3 py-1.5 text-sm transition ${size === s ? 'border-ink bg-ink font-semibold text-white' : 'border-line bg-white text-ink hover:border-ink'}`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-          {needSize && <span className="text-sm font-medium text-accent">Please choose a size first.</span>}
-        </div>
-      )}
+      {picker}
+      <SizeChooser sizes={sizes} />
 
       <div className="flex flex-wrap items-center gap-3">
         <label htmlFor="qty" className="text-sm font-medium">
@@ -131,6 +151,7 @@ export function QuoteBox({
           onClick={() => {
             if (sizes.length && !size) {
               setNeedSize(true);
+              document.getElementById('size-chooser')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
               return;
             }
             add(size ? { ...item, name: `${item.name} – ${size}`, size } : item, qty);
@@ -165,6 +186,7 @@ export function QuoteBox({
             if (sizes.length && !size) {
               e.preventDefault();
               setNeedSize(true);
+              document.getElementById('size-chooser')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
           }}
           className="btn btn-light justify-between normal-case tracking-normal">

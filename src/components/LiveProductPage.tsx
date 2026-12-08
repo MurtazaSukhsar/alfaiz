@@ -11,7 +11,7 @@ import { fullName } from '@/lib/format';
 import { loadProduct, safeHtml, type FullProduct } from '@/lib/live-products';
 import { keySpecs, splitSpecs } from '@/lib/specs';
 import { Icon } from './Icons';
-import { Gallery, QuoteBox } from './ProductBuy';
+import { Gallery, QuoteBox, SizeProvider } from './ProductBuy';
 import { ReadMore } from './ReadMore';
 import { Breadcrumbs } from './Section';
 import { SpecTables } from './SpecTables';
@@ -81,6 +81,7 @@ export function LiveProductPage() {
         <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
           <Gallery images={p.images} name={title} />
 
+          <SizeProvider>
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">
               {p.brand &&
@@ -99,7 +100,6 @@ export function LiveProductPage() {
               </span>
             </div>
 
-            <SizePicker handle={p.handle} />
 
             {p.variants.length > 1 && (
               <div className="flex flex-col gap-2">
@@ -134,7 +134,7 @@ export function LiveProductPage() {
               </div>
             )}
 
-            <QuoteBox item={{ handle: p.handle, name: p.name, brand: p.brand, image: p.images[0]?.src ?? '' }} price={p.price} available={p.available} sizes={sizesFor(p.handle)} />
+            <QuoteBox item={{ handle: p.handle, name: p.name, brand: p.brand, image: p.images[0]?.src ?? '' }} price={p.price} available={p.available} sizes={sizesFor(p.handle)} picker={<SizePicker handle={p.handle} />} />
 
             <ul className="flex flex-col gap-3.5 text-sm text-ink-2">
               <li className="flex items-start gap-3">
@@ -157,6 +157,7 @@ export function LiveProductPage() {
               </li>
             </ul>
           </div>
+          </SizeProvider>
         </div>
       </section>
 
