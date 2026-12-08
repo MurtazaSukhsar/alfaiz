@@ -4,7 +4,7 @@ import { CollectionView } from '@/components/CollectionView';
 import { IndustryHeroLive, OtherIndustriesLive } from '@/components/PagesLive';
 import { JsonLd } from '@/components/Section';
 import { industries, site } from '@/data/site';
-import { collections, facetsFor, products, toListItem } from '@/lib/catalog';
+import { collections, facetsFor, products, collapseGroups, toListItem } from '@/lib/catalog';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -63,7 +63,7 @@ export default async function IndustryPage({ params }: Params) {
 
       <section className="py-10">
         <div className="wrap">
-          <CollectionView items={list.map(toListItem)} brandFacets={facets.brands} categoryFacets={facets.categories} />
+          <CollectionView items={collapseGroups(list.map(toListItem))} brandFacets={facets.brands} categoryFacets={facets.categories} live={{ industry: slug }} />
         </div>
       </section>
 

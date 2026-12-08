@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/policies/privacy-policy/' },
 };
 
-const UPDATED = '9 November 2026';
+const UPDATED = '18 November 2026';
 
 export default function PrivacyPage() {
   return (
@@ -52,10 +52,18 @@ export default function PrivacyPage() {
             order is confirmed.
           </p>
 
+          <h2>Visit statistics</h2>
+          <p>
+            To see how many people use the website, each page you open is counted anonymously: the page, the website or app that linked you here, your
+            type of device and your browser’s time zone, together with a random number stored in your browser so repeat visits are not counted twice. We
+            don’t use cookies for this and we don’t record your name, contact details or IP address.
+          </p>
+
           <h2>Third-party services</h2>
           <p>
-            Product images are served from Shopify’s image network, and the map on our contact page is provided by Google Maps. When you message us, the
-            service you use (WhatsApp or your email provider) handles that message under its own privacy policy.
+            Product images are served from Cloudinary’s image network, the website’s product data and visit statistics are stored with Supabase, and the
+            map on our contact page is provided by Google Maps. When you message us, the service you use (WhatsApp or your email provider) handles that
+            message under its own privacy policy.
           </p>
 
           <h2>Sharing your information</h2>

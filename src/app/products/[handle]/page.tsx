@@ -2,45 +2,57 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/Icons';
+import { LiveProductPage } from '@/components/LiveProductPage';
 import { Gallery, QuoteBox } from '@/components/ProductBuy';
 import { ProductGuard } from '@/components/Hidable';
 import { ProductGrid } from '@/components/ProductCard';
 import { Breadcrumbs, JsonLd } from '@/components/Section';
 import { site, waLink } from '@/data/site';
 import { getProduct, primaryCategory, products, related, toCard } from '@/lib/catalog';
-import { fullName, imgUrl } from '@/lib/format';
+import { fullName, imgUrl, seoDescription, seoTitle } from '@/lib/format';
+import { productAliases } from '@/data/redirects.mjs';
+import { guidesFor } from '@/lib/blog';
 import { keySpecs, splitSpecs } from '@/lib/specs';
 import { ReadMore } from '@/components/ReadMore';
 import { SpecTables } from '@/components/SpecTables';
+import { SizePicker } from '@/components/SizePicker';
+import { sizesFor } from '@/data/size-groups';
 
 type Params = { params: Promise<{ handle: string }> };
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return products.map((p) => ({ handle: p.handle }));
+  // '_live' = the page shown for products added after the last build (see LiveProductPage)
+  return [...products.map((p) => ({ handle: p.handle })), { handle: '_live' }];
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { handle } = await params;
+  if (handle === '_live') return { title: 'Product', robots: { index: false, follow: true } };
   const p = getProduct(handle);
   if (!p) return {};
   const title = fullName(p.name, p.brand);
+  // a duplicate product points Google at the page that stays (it also 301s there — src/data/redirects.mjs)
+  const canonical = productAliases[p.handle] || p.handle;
   return {
-    title: title.length > 60 ? title.slice(0, 58).replace(/\s+\S*$/, '') + '…' : title,
-    description: (p.summary || p.title).slice(0, 160),
-    alternates: { canonical: `/products/${p.handle}/` },
+    title: seoTitle(title, p.type || primaryCategory(p)?.title),
+    description: seoDescription(p.summary || p.title, title),
+    alternates: { canonical: `/products/${canonical}/` },
     openGraph: { title, images: p.images[0] ? [{ url: imgUrl(p.images[0].src, 1200) }] : undefined },
   };
 }
 
 export default async function ProductPage({ params }: Params) {
   const { handle } = await params;
+  if (handle === '_live') return <LiveProductPage />;
   const p = getProduct(handle);
   if (!p) notFound();
 
   const cat = primaryCategory(p);
   const rel = related(p, 4).map((r) => toCard(r));
+  // buying guides that link to this product or its categories
+  const guides = guidesFor({ strong: [`/products/${p.handle}/`], weak: [primaryCategory(p)?.handle, p.brandHandle].filter(Boolean).map((h) => `/collections/${h}/`) }, 2);
   const title = fullName(p.name, p.brand);
   const { html: description, tables } = splitSpecs(p.html);
   const headline = keySpecs(tables);
@@ -56,6 +68,16 @@ export default async function ProductPage({ params }: Params) {
           image: p.images.slice(0, 4).map((i) => imgUrl(i.src, 1200)),
           ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
           url: `${site.url}/products/${p.handle}/`,
+          ...(p.variants[0]?.sku ? { sku: p.variants[0].sku } : {}),
+          ...(cat ? { category: cat.title } : {}),
+          // price is given on request, so only availability is published
+          offers: {
+            '@type': 'Offer',
+            url: `${site.url}/products/${p.handle}/`,
+            availability: p.available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+            seller: { '@type': 'Organization', name: site.name },
+          },
         }}
       />
       <JsonLd
@@ -99,6 +121,8 @@ export default async function ProductPage({ params }: Params) {
               </span>
             </div>
 
+            <SizePicker handle={p.handle} />
+
             {p.variants.length > 1 && (
               <div className="flex flex-col gap-2">
                 <span className="text-sm font-semibold">Available options</span>
@@ -132,7 +156,7 @@ export default async function ProductPage({ params }: Params) {
               </div>
             )}
 
-            <QuoteBox item={{ handle: p.handle, name: p.name, brand: p.brand, image: p.images[0]?.src ?? '' }} price={p.price} available={p.available} />
+            <QuoteBox item={{ handle: p.handle, name: p.name, brand: p.brand, image: p.images[0]?.src ?? '' }} price={p.price} available={p.available} sizes={sizesFor(p.handle)} />
 
             <ul className="flex flex-col gap-3.5 text-sm text-ink-2">
               <li className="flex items-start gap-3">
@@ -186,6 +210,16 @@ export default async function ProductPage({ params }: Params) {
                 Talk to an expert
                 <Icon name="arrow" size={15} strokeWidth={2.2} className="nudge" />
               </a>
+              {guides.length > 0 && (
+                <div className="mt-2 flex flex-col gap-2.5 border-t border-line-soft pt-4">
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted">Buying guides</span>
+                  {guides.map((g) => (
+                    <Link key={g.slug} href={`/blog/${g.slug}/`} className="text-sm font-semibold leading-snug text-ink hover:text-accent">
+                      {g.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </aside>
           </div>
         </section>

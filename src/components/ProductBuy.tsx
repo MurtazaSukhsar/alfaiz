@@ -52,15 +52,20 @@ export function QuoteBox({
   item,
   price,
   available,
+  sizes = [],
 }: {
   item: { handle: string; name: string; brand: string; image: string };
   price: number;
   available: boolean;
+  /** sizes the visitor must choose from (one product, several sizes) */
+  sizes?: string[];
 }) {
   const [qty, setQty] = useState(1);
+  const [size, setSize] = useState('');
+  const [needSize, setNeedSize] = useState(false);
   const [added, setAdded] = useState(false);
   const { add } = useQuote();
-  const title = fullName(item.name, item.brand);
+  const title = fullName(item.name, item.brand) + (size ? ` – ${size}` : '');
   const url = `${site.url}/products/${item.handle}/`;
   const msg = `Hello Al Faiz, I'm interested in ${qty} × ${title}. Please share price and availability.\n${url}`;
   const setSafe = (n: number) => setQty(Math.max(1, Math.min(9999, Math.round(n) || 1)));
@@ -73,6 +78,30 @@ export function QuoteBox({
           {price > 0 ? 'Price excludes delivery.' : 'Add to cart and check out — we confirm price and delivery for your order.'}
         </span>
       </div>
+
+      {sizes.length > 0 && (
+        <div className="flex flex-col gap-2" role="group" aria-label="Choose size">
+          <span className="text-sm font-medium">Size</span>
+          <div className="flex flex-wrap gap-2">
+            {sizes.map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={size === s}
+                onClick={() => {
+                  setSize(s);
+                  setNeedSize(false);
+                  setAdded(false);
+                }}
+                className={`rounded-lg border px-3 py-1.5 text-sm transition ${size === s ? 'border-ink bg-ink font-semibold text-white' : 'border-line bg-white text-ink hover:border-ink'}`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+          {needSize && <span className="text-sm font-medium text-accent">Please choose a size first.</span>}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <label htmlFor="qty" className="text-sm font-medium">
@@ -100,7 +129,11 @@ export function QuoteBox({
         <button
           type="button"
           onClick={() => {
-            add(item, qty);
+            if (sizes.length && !size) {
+              setNeedSize(true);
+              return;
+            }
+            add(size ? { ...item, name: `${item.name} – ${size}`, size } : item, qty);
             setAdded(true);
           }}
           className={`btn btn-primary justify-between normal-case tracking-normal ${added ? 'anim-pop' : ''}`}
@@ -124,7 +157,17 @@ export function QuoteBox({
             </span>
           </Link>
         )}
-        <a href={waLink(msg)} target="_blank" rel="noopener" className="btn btn-light justify-between normal-case tracking-normal">
+        <a
+          href={waLink(msg)}
+          target="_blank"
+          rel="noopener"
+          onClick={(e) => {
+            if (sizes.length && !size) {
+              e.preventDefault();
+              setNeedSize(true);
+            }
+          }}
+          className="btn btn-light justify-between normal-case tracking-normal">
           <span className="flex items-center gap-2.5">
             <Icon name="chat" size={18} />
             Enquire on WhatsApp

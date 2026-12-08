@@ -70,7 +70,7 @@ export function CategoriesLive({ lite, thumbs }: { lite: CollectionLite; thumbs:
                 <span className="grid aspect-square w-full place-items-center overflow-hidden rounded-2xl bg-[#F4F4F1] p-1 transition duration-300 group-hover:bg-accent-soft sm:p-1.5">
                   <img
                     src={t.image}
-                    alt=""
+                    alt={t.title}
                     loading="lazy"
                     style={{ '--z': TILE_ZOOM[t.handle] ?? 1.06 } as CSSProperties}
                     className="h-full w-full scale-[var(--z)] object-contain mix-blend-multiply transition duration-500 ease-out group-hover:scale-[calc(var(--z)*1.08)]"
@@ -125,7 +125,7 @@ function AllProductsTile({ thumbs }: { thumbs: { src: string; name: string }[] }
             className="all-thumb grid size-[64px] place-items-center rounded-2xl bg-white p-1.5 shadow-[0_8px_18px_-8px_rgba(0,0,0,.5)] lg:size-[72px]"
             style={{ '--i': i } as CSSProperties}
           >
-            <img src={t.src} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+            <img src={t.src} alt={t.name} loading="lazy" className="max-h-full max-w-full object-contain" />
           </span>
         ))}
       </span>
@@ -167,12 +167,12 @@ export function IndustriesLive() {
                     <span className="hidden text-[12.5px] leading-snug text-muted sm:block">{it.text}</span>
                   </span>
                   <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-accent">
-                    View products
+                    View products<span className="sr-only"> for {it.title}</span>
                     <Icon name="arrow" size={12} strokeWidth={2.4} className="transition group-hover:translate-x-0.5" />
                   </span>
                 </span>
                 <span className="relative order-first aspect-[4/3] overflow-hidden bg-chip lg:order-none lg:aspect-auto lg:min-h-[150px] lg:flex-1">
-                  <img src={it.image} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105" />
+                  <img src={it.image} alt={`${it.title} tools and supplies`} loading="lazy" className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105" />
                 </span>
               </Link>
             </li>
@@ -197,7 +197,7 @@ export function BrandMarqueeLive() {
             tabIndex={hidden ? -1 : undefined}
             className="spot group/logo flex h-24 w-[190px] items-center justify-center rounded-2xl border border-line-soft bg-white px-6 shadow-[0_1px_2px_rgba(21,23,26,.04)] transition duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-[0_16px_28px_-14px_rgba(21,23,26,.3)] sm:h-28 sm:w-[230px]"
           >
-            <img src={brandLogo(b.handle, brandStrip)} alt={hidden ? '' : b.name} loading="lazy" className="max-h-12 w-auto max-w-full object-contain transition duration-300 group-hover/logo:scale-105 sm:max-h-[56px]" />
+            <img src={brandLogo(b.handle, brandStrip)} alt={`${b.name} logo`} loading="lazy" className="max-h-12 w-auto max-w-full object-contain transition duration-300 group-hover/logo:scale-105 sm:max-h-[56px]" />
           </Link>
         </li>
       ))}
@@ -279,14 +279,14 @@ export function FaqLive() {
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Link href="/pages/faq/" className="pill pill-dark nudge-host">
-              All questions
+              Read all FAQs
               <span className="pill-dot bg-white/15">
                 <Icon name="arrow" size={14} strokeWidth={2.2} />
               </span>
             </Link>
             <a href={waLink()} target="_blank" rel="noopener" className="pill pill-outline">
               <Icon name="chat" size={16} />
-              Chat with us
+              Chat with us on WhatsApp
             </a>
           </div>
         </div>
@@ -294,7 +294,7 @@ export function FaqLive() {
           {faqs.map((f, i) => (
             <details key={f.q} open={i === 0} className="group border-b border-line">
               <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-6 py-3.5 text-[16px] font-medium text-ink">
-                {f.q}
+                <h3 className="text-[16px] font-medium leading-snug text-ink">{f.q}</h3>
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-ink ring-1 ring-line-soft transition duration-300 group-open:rotate-45 group-open:bg-ink group-open:text-white">
                   <Icon name="plus" size={15} strokeWidth={2} />
                 </span>

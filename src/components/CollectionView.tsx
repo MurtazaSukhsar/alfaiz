@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { Facet, ListItem } from '@/lib/types';
 import { waLink } from '@/data/site';
 import { useHidden } from '@/lib/hidden';
+import { useNewProducts } from '@/lib/live-products';
 import { Icon } from './Icons';
 import { ProductCard } from './ProductCard';
 
@@ -13,12 +14,37 @@ export function CollectionView({
   items,
   brandFacets,
   categoryFacets,
+  live,
 }: {
   items: ListItem[];
   brandFacets: Facet[];
   categoryFacets: Facet[];
+  /** which products added after the last build belong here: a collection handle ('all' = everything) or an industry slug */
+  live?: { collection?: string; industry?: string };
 }) {
   const hidden = useHidden();
+  const fresh = useNewProducts();
+  const freshSet = useMemo(() => new Set(fresh.map((p) => p.handle)), [fresh]);
+  const all = useMemo(() => {
+    if (!live || !fresh.length) return items;
+    const have = new Set(items.map((i) => i.handle));
+    const catSet = new Set(categoryFacets.map((f) => f.handle));
+    const extra: ListItem[] = fresh
+      .filter((p) => !have.has(p.handle) && (live.industry ? p.industries.includes(live.industry) : !!live.collection && (live.collection === 'all' || p.collections.includes(live.collection))))
+      .map((p) => ({
+        handle: p.handle,
+        name: p.name,
+        subtitle: p.subtitle,
+        brand: p.brand,
+        image: p.image,
+        available: p.available,
+        price: p.price,
+        brandHandle: p.brandHandle,
+        cats: p.collections.filter((h) => catSet.has(h)),
+        updatedAt: p.updatedAt,
+      }));
+    return extra.length ? [...extra, ...items] : items;
+  }, [items, fresh, live, categoryFacets]);
   const [brands, setBrands] = useState<string[]>([]);
   const [cats, setCats] = useState<string[]>([]);
   const [q, setQ] = useState('');
@@ -34,9 +60,9 @@ export function CollectionView({
 
   const filtered = useMemo(() => {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    let out = items.filter(
+    let out = all.filter(
       (p) =>
-        !hidden.has(p.handle) &&
+        (!hidden.has(p.handle) || freshSet.has(p.handle)) &&
         (!brands.length || (p.brandHandle !== null && brands.includes(p.brandHandle))) &&
         (!cats.length || p.cats.some((c) => cats.includes(c))) &&
         (!inStock || p.available) &&
@@ -46,7 +72,7 @@ export function CollectionView({
     if (sort === 'za') out = [...out].sort((a, b) => b.name.localeCompare(a.name));
     if (sort === 'new') out = [...out].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     return out;
-  }, [items, hidden, brands, cats, q, sort, inStock]);
+  }, [all, hidden, freshSet, brands, cats, q, sort, inStock]);
 
   const activeCount = brands.length + cats.length + (inStock ? 1 : 0);
   const clear = () => {

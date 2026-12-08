@@ -31,3 +31,41 @@ export function quoteMessage(items: QuoteItem[], notes: string, siteUrl: string)
   const lines = items.map((it, i) => `${i + 1}. ${fullName(it.name, it.brand)} — Qty ${it.qty}\n   ${siteUrl}/products/${it.handle}/`);
   return ['Hello Al Faiz, I would like to order:', '', ...lines, ...(notes.trim() ? ['', `Notes: ${notes.trim()}`] : [])].join('\n');
 }
+
+/**
+ * Page title for a product: the product name up to its spec list ("…Orbital Sander, 12,000 OPM, …"), cut at a whole
+ * word only when very long. Never ends in "…" — Google shortens titles itself, and a cut-off word loses the term
+ * people search for. Short names get the product type ("MS Nut" -> "MS Nut – Fasteners").
+ */
+export function seoTitle(name: string, type = '', max = 80): string {
+  const parts = name.split(/,\s+/);
+  let t = parts[0];
+  for (const next of parts.slice(1)) {
+    if (t.length >= 40 || `${t}, ${next}`.length > 70) break;
+    t = `${t}, ${next}`;
+  }
+  if (t.length > max) t = t.slice(0, max + 1).replace(/\s+\S*$/, '');
+  t = t.replace(/(\s+(x|by|for|with|and|&|to|in|of|at|from|-|–))+$/i, '').replace(/[\s,–-]+$/, '');
+  if (t.length < 28 && type && !t.toLowerCase().includes(type.toLowerCase())) t = `${t} – ${type}`;
+  return t;
+}
+
+/**
+ * Meta description: the product text without its repeated heading, cut at a sentence or whole word (max 158),
+ * so every product gets its own readable summary.
+ */
+export function seoDescription(text: string, name: string, max = 158): string {
+  let t = text.replace(/\s+/g, ' ').trim();
+  // The summary usually starts with the product heading again, then "The <brand> <model> …". Skip the heading.
+  const key = name.split(/\s+/).slice(0, 2).join(' ');
+  const again = key.length > 4 ? t.toLowerCase().indexOf(key.toLowerCase(), key.length) : -1;
+  if (again > 0 && again < 220) {
+    const start = /\bthe\s+$/i.test(t.slice(Math.max(0, again - 4), again)) ? again - 4 : again;
+    t = t.slice(start).trim();
+  }
+  if (t.length <= max) return t;
+  const head = t.slice(0, max);
+  const stop = head.lastIndexOf('. ');
+  if (stop >= 90) return head.slice(0, stop + 1);
+  return head.replace(/\s+\S*$/, '').replace(/[\s,;:–-]+$/, '') + '…';
+}

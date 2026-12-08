@@ -1,10 +1,86 @@
-# Correct types for the chatbot model files (Hostinger / Apache / LiteSpeed)
+# Al Faiz — production rules for Hostinger (Apache / LiteSpeed). Copied into /out by `npm run build`.
+
+# ---- Correct types for the chatbot model files
 AddType text/javascript .mjs
 AddType application/wasm .wasm
 AddType application/octet-stream .onnx
+AddType font/woff2 .woff2
+AddType image/webp .webp
 
+# ---- One address for every page: alfaizhardware.com -> www.alfaizhardware.com (same rules as src/data/redirects.mjs)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^alfaizhardware\.com$ [NC]
+  RewriteRule ^ https://www.alfaizhardware.com%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ---- Force HTTPS
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ---- Old Shopify addresses and merged products -> their page on this site (301). Keep in step with
+#      src/data/redirects.mjs. Real files (pages, Next.js data files) are never redirected.
+<IfModule mod_rewrite.c>
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^products/fevicol-marine-1kg-waterproof-wood-adhesive-supplier-uae-1/?$ /products/fevicol-marine-1kg-waterproof-wood-adhesive-supplier-uae/ [L,R=301]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^collections/[^/]+/products/([^/.]+)/?$ /products/$1/ [L,R=301]
+  RewriteRule ^collections/(vendors|types)/?$ /collections/all/ [L,R=301]
+  RewriteRule ^(collections|products)/?$ /collections/all/ [L,R=301]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^collections/([^/]+)/([^/.]+)/?$ /collections/$1/ [L,R=301]
+  RewriteRule ^blogs(/.*)?$ /blog/ [L,R=301]
+  RewriteRule ^pages/contact-us/?$ /pages/contact/ [L,R=301]
+  RewriteRule ^pages/about/?$ /pages/about-us/ [L,R=301]
+  RewriteRule ^pages/faqs/?$ /pages/faq/ [L,R=301]
+  RewriteRule ^policies/contact-information/?$ /pages/contact/ [L,R=301]
+  RewriteRule ^sitemap_[^/]+\.xml$ /sitemap.xml [L,R=301]
+</IfModule>
+
+# ---- Products added in the admin after the last build have no page file yet: serve the live product page,
+#      which reads the address and loads the product from Supabase.
+<IfModule mod_rewrite.c>
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^products/[^/]+/?$ /products/_live/ [L]
+</IfModule>
+
+# ---- Compression (HTML, CSS, JS, JSON, SVG, WASM, ONNX)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml application/wasm application/octet-stream
+</IfModule>
+
+# ---- Caching
 <IfModule mod_headers.c>
-  <FilesMatch "\.(onnx|wasm|mjs)$">
+  # Hashed build files never change: cache for a year
+  <FilesMatch "\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # Images, icons and the chatbot model: 30 days
+  <FilesMatch "\.(webp|png|jpg|jpeg|svg|ico|onnx|wasm|mjs)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
+  # Pages and data: always revalidate so a new deploy shows straight away
+  <FilesMatch "\.(html|txt|xml)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "^(search-index|bank-v1)\.json$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
+
+  # Security headers
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
 </IfModule>
+
+# ---- Clean URLs (static export uses /folder/index.html) and the 404 page
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+Options -Indexes

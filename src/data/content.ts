@@ -41,8 +41,10 @@ export type HeroSlide = {
   focus: 'left' | 'center' | 'right';
   /** category the “Explore” button opens */
   collection: string;
+  /** describes the photo for Google and screen readers (optional) */
+  alt?: string;
 };
-export type HeroContent = { slides: HeroSlide[] };
+export type HeroContent = { slides: HeroSlide[]; /** seconds each slide stays on screen */ seconds?: number };
 
 export type TrustItem = { icon: string; title: string; short: string; text: string };
 export type BrandItem = { handle: string; name: string; logo?: string };
@@ -76,7 +78,7 @@ export const defaultSettings: Settings = {
   url: 'https://www.alfaizhardware.com',
   phone: '+971 55 858 4900',
   whatsapp: '971558584900',
-  email: 'alfaizinfo@gmail.com',
+  email: 'sales@alfaizhardware.com',
   email2: 'hasanalfaiztr@gmail.com',
   street: '238 S115, BMW Road, Industrial Area 1',
   city: 'Sharjah',

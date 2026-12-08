@@ -34,7 +34,7 @@ export function TestimonialCard({ author, text, href, className }: TestimonialCa
           </span>
         )}
         <div className="flex flex-col items-start leading-tight">
-          <h3 className="text-[16px] font-semibold text-ink">{author.name}</h3>
+          <p className="text-[16px] font-semibold text-ink">{author.name}</p>
           <p className="mt-0.5 text-[13px] text-muted">{author.handle}</p>
         </div>
         <Icon name="quote" size={22} strokeWidth={1.8} className="ml-auto text-accent/40" />

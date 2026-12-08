@@ -42,7 +42,9 @@ export function buildContent(edited: EditedContent) {
 
   const editedSlides = (edited.hero as { slides?: unknown } | undefined)?.slides;
   /** Home hero: full-width slides (background photo with products + quote text), one per category. */
+  const editedSeconds = Number((edited.hero as { seconds?: unknown } | undefined)?.seconds);
   const hero = {
+    seconds: Number.isFinite(editedSeconds) && editedSeconds >= 2 ? Math.min(editedSeconds, 30) : 6.5,
     slides: list<HeroSlide>(editedSlides, defaults.hero.slides)
       .filter((s) => s && s.image && s.title1)
       .map((s) => ({ ...s, image: s.image.startsWith('/') ? s.image : safeUrl(s.image, '') }))

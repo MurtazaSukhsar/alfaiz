@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { Icon } from '@/components/Icons';
+import { LiveFallback } from '@/components/LiveFallback';
 import { waLink } from '@/data/site';
 
 export default function NotFound() {
   return (
+    <LiveFallback>
     <section className="py-28">
       <div className="wrap flex flex-col items-center gap-4 text-center">
         <span className="eyebrow text-accent">Error 404</span>
@@ -27,5 +29,6 @@ export default function NotFound() {
         </div>
       </div>
     </section>
+    </LiveFallback>
   );
 }

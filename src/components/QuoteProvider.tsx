@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { QuoteItem } from '@/lib/types';
+import { quoteKey, type QuoteItem } from '@/lib/types';
 
 const KEY = 'alfaiz-quote-v1';
 
@@ -11,8 +11,8 @@ type QuoteCtx = {
   ready: boolean;
   has: (handle: string) => boolean;
   add: (item: Omit<QuoteItem, 'qty'>, qty?: number) => void;
-  setQty: (handle: string, qty: number) => void;
-  remove: (handle: string) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
 };
 
@@ -44,15 +44,16 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
   const has = useCallback((handle: string) => items.some((i) => i.handle === handle), [items]);
   const add = useCallback((item: Omit<QuoteItem, 'qty'>, qty = 1) => {
     setItems((list) => {
-      const found = list.find((i) => i.handle === item.handle);
-      if (found) return list.map((i) => (i.handle === item.handle ? { ...i, qty: i.qty + qty } : i));
+      const k = quoteKey(item);
+      const found = list.find((i) => quoteKey(i) === k);
+      if (found) return list.map((i) => (quoteKey(i) === k ? { ...i, qty: i.qty + qty } : i));
       return [...list, { ...item, qty }];
     });
   }, []);
-  const setQty = useCallback((handle: string, qty: number) => {
-    setItems((list) => list.map((i) => (i.handle === handle ? { ...i, qty: Math.max(1, Math.min(9999, Math.round(qty) || 1)) } : i)));
+  const setQty = useCallback((key: string, qty: number) => {
+    setItems((list) => list.map((i) => (quoteKey(i) === key ? { ...i, qty: Math.max(1, Math.min(9999, Math.round(qty) || 1)) } : i)));
   }, []);
-  const remove = useCallback((handle: string) => setItems((list) => list.filter((i) => i.handle !== handle)), []);
+  const remove = useCallback((key: string) => setItems((list) => list.filter((i) => quoteKey(i) !== key)), []);
   const clear = useCallback(() => setItems([]), []);
 
   const value = useMemo(

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { ContactLive } from '@/components/PagesLive';
 import { site } from '@/data/site';
+import { storeSchema } from '@/data/schema';
+import { JsonLd } from '@/components/Section';
 
 export const metadata: Metadata = {
   title: 'Contact Us',
@@ -9,5 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  return <ContactLive />;
+  return (
+    <>
+      <JsonLd data={storeSchema()} />
+      <ContactLive />
+    </>
+  );
 }

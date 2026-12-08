@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/products/:handle/", "destination": "/products/_live/" },
+    { "source": "/products/:handle", "destination": "/products/_live/" }
+  ]
+}

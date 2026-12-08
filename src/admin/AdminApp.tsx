@@ -13,6 +13,7 @@ import { CollectionEdit, CollectionList } from './views/Collections';
 import { SectionEdit } from './views/SectionEdit';
 import { Featured } from './views/Featured';
 import { BlogEdit, BlogList } from './views/Blog';
+import { Analytics } from './views/Analytics';
 
 type Phase = 'start' | 'login' | 'denied' | 'loading' | 'ready' | 'error';
 
@@ -172,7 +173,13 @@ function useRoute() {
 type NavItem = { href: string; label: string; icon: IconName; match: (p: string) => boolean };
 const sec = (key: string, icon: IconName): NavItem => ({ href: `#/section/${key}`, label: sectionByKey(key)?.title ?? key, icon, match: (p) => p === `/section/${key}` });
 const NAV: { group: string; items: NavItem[] }[] = [
-  { group: '', items: [{ href: '#/', label: 'Dashboard', icon: 'home', match: (p) => p === '/' }] },
+  {
+    group: '',
+    items: [
+      { href: '#/', label: 'Dashboard', icon: 'home', match: (p) => p === '/' },
+      { href: '#/visitors', label: 'Website visitors', icon: 'globe', match: (p) => p === '/visitors' },
+    ],
+  },
   {
     group: 'Catalogue',
     items: [
@@ -224,6 +231,8 @@ function Shell() {
       <BlogList />
     ) : root === 'featured' ? (
       <Featured />
+    ) : root === 'visitors' ? (
+      <Analytics />
     ) : (
       <Dashboard />
     );

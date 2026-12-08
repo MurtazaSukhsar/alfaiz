@@ -13,12 +13,12 @@ export type HeroSlideView = {
   text: string;
   image: string;
   focus: 'left' | 'center' | 'right';
+  alt?: string;
   href: string;
   /** category name for the “Explore …” button */
   name: string;
 };
 
-const ROTATE_MS = 6500;
 const d = (s: number) => ({ '--d': `${s}s` }) as CSSProperties;
 const FOCUS = { left: '4% 50%', center: '50% 50%', right: '96% 50%' } as const;
 
@@ -36,7 +36,7 @@ const SIZES = '(min-width: 1024px) clamp(690px, 63vw, 1050px), 100vw';
  * Home hero: one full-width banner per category — the real products in their setting on the right,
  * fading to white on the left behind the text, and a “Get a quote” button that opens WhatsApp with
  * that range.
- * Moves on its own every 6.5s; arrows, dots, keyboard and swipe also work.
+ * Moves on its own (every 6.5s unless set in the admin); arrows, dots, keyboard and swipe also work.
  */
 export function BrandHero({ titles }: { titles: Record<string, string> }) {
   // slide text comes from the admin (live from Supabase); category names/links from the catalogue
@@ -61,9 +61,9 @@ export function BrandHero({ titles }: { titles: Record<string, string> }) {
 
   useEffect(() => {
     if (hold || n < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = window.setTimeout(() => go(index + 1), ROTATE_MS);
+    const t = window.setTimeout(() => go(index + 1), Math.round((hero.seconds ?? 6.5) * 1000));
     return () => window.clearTimeout(t);
-  }, [index, hold, n, go]);
+  }, [index, hold, n, go, hero.seconds]);
 
   // Photos load one at a time: the first with the page, the next one once the page has finished
   // loading, the rest as the slider reaches them (instead of all six up front — ~1 MB on a phone).
@@ -120,7 +120,7 @@ export function BrandHero({ titles }: { titles: Record<string, string> }) {
             {isBuiltIn(x.image) && <source srcSet={`${cld(x.image, 'w_1280,f_auto,q_auto')} 1280w, ${cld(x.image, 'f_auto,q_auto')} 1536w`} sizes={SIZES} />}
             <img
               src={isBuiltIn(x.image) ? cld(x.image, 'f_auto,q_auto') : x.image}
-              alt={i === index ? `${x.name} from Al Faiz Hardware` : ''}
+              alt={i === index ? x.alt?.trim() || `${x.name} from Al Faiz Hardware` : ''}
               aria-hidden={i !== index}
               fetchPriority={i === 0 ? 'high' : 'low'}
               decoding="async"
@@ -149,7 +149,7 @@ export function BrandHero({ titles }: { titles: Record<string, string> }) {
                   <li key={x.image + i}>
                     <button type="button" onClick={() => go(i)} aria-label={`Slide ${i + 1}: ${x.name}`} aria-current={i === index || undefined} className="group grid h-6 place-items-center">
                       <span className={`relative block h-1 overflow-hidden rounded-full transition-all duration-500 ${i === index ? 'w-10 bg-ink/15' : 'w-4 bg-ink/20 group-hover:bg-ink/40'}`}>
-                        {i === index && !hold && <span key={`p-${index}`} className="be-timer absolute inset-0 origin-left bg-accent" style={{ animationDuration: `${ROTATE_MS}ms` }} />}
+                        {i === index && !hold && <span key={`p-${index}`} className="be-timer absolute inset-0 origin-left bg-accent" style={{ animationDuration: `${Math.round((hero.seconds ?? 6.5) * 1000)}ms` }} />}
                         {i === index && hold && <span className="absolute inset-0 bg-accent" />}
                       </span>
                     </button>
@@ -200,7 +200,9 @@ function SlideText({ s, ghost = false }: { s: HeroSlideView; ghost?: boolean }) 
           tabIndex={ghost ? -1 : undefined}
           className="pill pill-lg fx justify-between bg-accent text-white hover:brightness-110 max-sm:w-full"
         >
-          Get a quote
+          <span>
+            Get a quote<span className="sr-only"> for {s.name} on WhatsApp</span>
+          </span>
           <span className="pill-dot bg-white text-accent">
             <Icon name="arrow" size={15} strokeWidth={2.4} />
           </span>

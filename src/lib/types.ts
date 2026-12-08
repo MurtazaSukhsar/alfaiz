@@ -51,7 +51,10 @@ export type ListItem = Card & { brandHandle: string | null; cats: string[]; upda
 
 export type Facet = { handle: string; title: string; count: number };
 
-export type QuoteItem = { handle: string; name: string; brand: string; image: string; qty: number };
+export type QuoteItem = { handle: string; name: string; brand: string; image: string; qty: number; /** chosen size, for products sold in several sizes (the name already includes it) */ size?: string };
+
+/** Cart line identity: the same product in two sizes is two lines. */
+export const quoteKey = (i: { handle: string; size?: string }) => (i.size ? `${i.handle}|${i.size}` : i.handle);
 
 export type SearchIndex = {
   products: { h: string; n: string; b: string; s: string; c: string; i: string; a?: number; p?: number }[];

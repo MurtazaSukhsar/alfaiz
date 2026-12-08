@@ -32,18 +32,20 @@ export const sections: SectionDef[] = [
     desc: 'The full-width slides at the top of the home page — one per category. Each has a banner photo (products on the right, fading to white on the left), the headline and a “Get a quote” button.',
     where: '/#hero-title',
     fields: [
+      { type: 'number', name: 'seconds', label: 'Seconds each slide stays on screen', placeholder: '6.5', help: 'Between 2 and 30. Leave empty for 6.5 seconds.' },
       {
         type: 'list',
         name: 'slides',
         label: 'Slides',
-        help: 'Shown in this order; they change every 6.5 seconds. 4–6 slides work well.',
+        help: 'Shown in this order, one after another. 4–6 slides work well.',
         max: 10,
         addLabel: 'Add slide',
-        newItem: () => ({ label: '', title1: '', title2: '', text: '', image: '', focus: 'right', collection: '' }),
+        newItem: () => ({ label: '', title1: '', title2: '', text: '', image: '', alt: '', focus: 'right', collection: '' }),
         itemLabel: (v) => [v.title1, v.title2].filter(Boolean).join(' '),
         itemImage: (v) => v.image,
         item: [
           { type: 'image', name: 'image', label: 'Banner photo', folder: 'hero', cover: true, help: 'Landscape photo, about 2400 × 1600 (3:2): products in the right two-thirds, fading to plain white on the left third (the text sits there).' },
+          { type: 'text', name: 'alt', label: 'Photo description (alt text)', placeholder: 'e.g. DeWALT cordless drills and grinders on a workshop bench', help: 'For Google and screen readers. Describe what is in the photo. Leave empty to use the category name.' },
           {
             type: 'select',
             name: 'focus',
@@ -69,7 +71,9 @@ export const sections: SectionDef[] = [
         if (!x.image) return { value: v, error: `Slide ${i + 1} needs a background photo.` };
         if (!x.title1?.trim()) return { value: v, error: `Slide ${i + 1} needs a headline.` };
       }
-      return { value: { slides: slides.map((x: any) => ({ ...x, focus: x.focus || 'center' })) }, error: slides.length ? undefined : 'Add at least one slide.' };
+      const sec = Number(v.seconds);
+      const seconds = Number.isFinite(sec) && sec > 0 ? Math.min(30, Math.max(2, sec)) : undefined;
+      return { value: { ...(seconds ? { seconds } : {}), slides: slides.map((x: any) => ({ ...x, alt: x.alt?.trim() || '', focus: x.focus || 'center' })) }, error: slides.length ? undefined : 'Add at least one slide.' };
     },
   },
   {

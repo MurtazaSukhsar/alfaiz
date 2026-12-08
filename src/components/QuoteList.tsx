@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { site, waLink } from '@/data/site';
 import { fullName, imgUrl, quoteMessage } from '@/lib/format';
+import { quoteKey } from '@/lib/types';
 import { Icon } from './Icons';
 import { useQuote } from './QuoteProvider';
 
@@ -49,7 +50,7 @@ export function QuoteList() {
       <div className="card overflow-hidden">
         <ul className="divide-y divide-line-soft">
           {items.map((it) => (
-            <li key={it.handle} className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap sm:p-5">
+            <li key={quoteKey(it)} className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap sm:p-5">
               <Link href={`/products/${it.handle}/`} className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-line-soft bg-white p-1.5">
                 {it.image ? <img src={imgUrl(it.image, 200)} alt="" className="size-full object-contain" /> : <Icon name="box" className="text-muted" />}
               </Link>
@@ -61,26 +62,26 @@ export function QuoteList() {
               </div>
               <div className="flex items-center gap-2">
                 <div className="inline-flex h-11 items-center overflow-hidden rounded-[10px] border border-line">
-                  <button type="button" onClick={() => setQty(it.handle, it.qty - 1)} aria-label={`Decrease quantity of ${it.name}`} className="grid h-full w-10 place-items-center hover:bg-paper">
+                  <button type="button" onClick={() => setQty(quoteKey(it), it.qty - 1)} aria-label={`Decrease quantity of ${it.name}`} className="grid h-full w-10 place-items-center hover:bg-paper">
                     <Icon name="minus" size={15} strokeWidth={2} />
                   </button>
-                  <label htmlFor={`q-${it.handle}`} className="sr-only">
+                  <label htmlFor={`q-${quoteKey(it)}`} className="sr-only">
                     Quantity of {it.name}
                   </label>
                   <input
-                    id={`q-${it.handle}`}
+                    id={`q-${quoteKey(it)}`}
                     inputMode="numeric"
                     value={it.qty}
-                    onChange={(e) => setQty(it.handle, Number(e.target.value.replace(/\D/g, '')))}
+                    onChange={(e) => setQty(quoteKey(it), Number(e.target.value.replace(/\D/g, '')))}
                     className="h-full w-12 border-x border-line-soft text-center font-semibold outline-none"
                   />
-                  <button type="button" onClick={() => setQty(it.handle, it.qty + 1)} aria-label={`Increase quantity of ${it.name}`} className="grid h-full w-10 place-items-center hover:bg-paper">
+                  <button type="button" onClick={() => setQty(quoteKey(it), it.qty + 1)} aria-label={`Increase quantity of ${it.name}`} className="grid h-full w-10 place-items-center hover:bg-paper">
                     <Icon name="plus" size={15} strokeWidth={2} />
                   </button>
                 </div>
                 <button
                   type="button"
-                  onClick={() => remove(it.handle)}
+                  onClick={() => remove(quoteKey(it))}
                   aria-label={`Remove ${fullName(it.name, it.brand)} from cart`}
                   className="grid size-11 place-items-center rounded-[10px] text-muted hover:bg-paper hover:text-accent"
                 >

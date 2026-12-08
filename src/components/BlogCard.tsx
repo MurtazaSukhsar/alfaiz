@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { formatDate, readingMinutes, type Post } from '@/lib/blog';
+import { formatDate, readingMinutes, type Post } from '@/lib/post-format';
 
 export function PostCard({ p }: { p: Post }) {
   return (

@@ -4,7 +4,10 @@ import { notFound } from 'next/navigation';
 import { Breadcrumbs, JsonLd } from '@/components/Section';
 import { Icon } from '@/components/Icons';
 import { PostCard, PostMeta } from '@/components/BlogCard';
-import { getPost, posts } from '@/lib/blog';
+import { LivePostBody } from '@/components/BlogLive';
+import { getPost, posts, productHandlesIn, shareImage } from '@/lib/blog';
+import { ProductGrid } from '@/components/ProductCard';
+import { getProduct, toCard } from '@/lib/catalog';
 import { site, waLink } from '@/data/site';
 
 export const dynamicParams = false;
@@ -21,7 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: p.title,
     description: p.excerpt,
     alternates: { canonical: `/blog/${p.slug}/` },
-    openGraph: { type: 'article', title: p.title, description: p.excerpt, publishedTime: p.date, images: p.cover ? [{ url: p.cover }] : undefined },
+    openGraph: { type: 'article', title: p.title, description: p.excerpt, publishedTime: p.date, modifiedTime: p.updatedAt || p.date, authors: [p.author], images: p.cover ? [shareImage(p.cover) !== p.cover ? { url: shareImage(p.cover), width: 1200, height: 630, alt: p.title } : { url: p.cover, alt: p.title }] : undefined },
+    twitter: { card: 'summary_large_image', title: p.title, description: p.excerpt, images: p.cover ? [shareImage(p.cover)] : undefined },
   };
 }
 
@@ -29,6 +33,12 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const p = getPost((await params).slug);
   if (!p) notFound();
   const more = posts.filter((x) => x.slug !== p.slug).slice(0, 3);
+  // products the article links to, shown as cards under it
+  const featured = productHandlesIn(p.html)
+    .map((h) => getProduct(h))
+    .filter((x): x is NonNullable<typeof x> => !!x)
+    .slice(0, 8)
+    .map((x) => toCard(x));
   const abs = (u: string) => (u.startsWith('/') ? `${site.url}${u}` : u);
 
   return (
@@ -42,6 +52,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           datePublished: p.date,
           dateModified: p.updatedAt || p.date,
           image: p.cover ? [abs(p.cover)] : undefined,
+          ...(featured.length ? { mentions: featured.map((c) => ({ '@type': 'Thing', name: c.name, url: `${site.url}/products/${c.handle}/` })) } : {}),
           author: { '@type': 'Organization', name: site.name },
           publisher: { '@type': 'Organization', name: site.name, url: site.url },
           mainEntityOfPage: `${site.url}/blog/${p.slug}/`,
@@ -63,14 +74,14 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         {p.cover && (
           <div className="wrap">
             <div className="mx-auto max-w-[1040px] overflow-hidden rounded-lg bg-chip">
-              <img src={p.cover} alt="" className="aspect-[16/8] w-full object-cover" />
+              <img src={p.cover} alt={p.title} fetchPriority="high" className="aspect-[16/8] w-full object-cover" />
             </div>
           </div>
         )}
 
         <div className="wrap py-10 sm:py-14">
           <div className="mx-auto grid max-w-[1040px] gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
-            <div className="prose-af prose-blog min-w-0" dangerouslySetInnerHTML={{ __html: p.html }} />
+            <LivePostBody slug={p.slug} html={p.html} updatedAt={p.updatedAt} />
             <aside className="flex flex-col gap-3 self-start rounded-lg border border-line-soft bg-[#F8F8F6] p-6 lg:sticky lg:top-[140px]">
               <span className="text-base font-semibold">Need the right tool for the job?</span>
               <span className="text-sm leading-relaxed text-muted">Tell us what you’re working on — we’ll suggest the right model and send a quote.</span>
@@ -90,6 +101,15 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           </div>
         </div>
       </article>
+
+      {featured.length > 0 && (
+        <section className="border-t border-line-soft bg-[#F8F8F6] py-14">
+          <div className="wrap">
+            <h2 className="mb-6 text-[clamp(22px,2.4vw,30px)] font-bold tracking-[-0.02em]">Products in this guide</h2>
+            <ProductGrid items={featured} />
+          </div>
+        </section>
+      )}
 
       {more.length > 0 && (
         <section className="border-t border-line-soft bg-white py-14">

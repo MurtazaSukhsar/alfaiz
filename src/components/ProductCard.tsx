@@ -31,7 +31,7 @@ export function ProductCard({ p, eager = false, flat = false }: { p: Card; eager
             src={imgUrl(p.image, 500)}
             srcSet={srcSet(p.image, [300, 500, 700])}
             sizes="(min-width: 1024px) 280px, (min-width: 640px) 30vw, 45vw"
-            alt=""
+            alt={p.name}
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             className="size-full object-contain mix-blend-multiply transition duration-500 group-hover:scale-105"

@@ -452,6 +452,15 @@ function Photos({ images, onChange, folder }: { images: Img[]; onChange: (v: Img
               <img src={thumb(img.src, 400)} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply" />
             </span>
             {i === 0 && <span className="absolute left-2 top-2 rounded bg-ink px-1.5 py-0.5 text-[11px] font-semibold text-white">Main</span>}
+            <input
+              type="text"
+              value={img.alt ?? ''}
+              maxLength={160}
+              aria-label={`Photo ${i + 1} description (alt text)`}
+              placeholder="Describe this photo (alt text)"
+              onChange={(e) => onChange(images.map((x, k) => (k === i ? { ...x, alt: e.target.value } : x)))}
+              className="w-full border-t border-line-soft bg-white px-2 py-1.5 text-[12px] text-ink outline-none placeholder:text-muted focus:bg-chip"
+            />
             <span className="flex items-center justify-between gap-1 border-t border-line-soft p-1">
               <span className="flex">
                 <button type="button" aria-label="Move left" disabled={i === 0} onClick={() => onChange(move(images, i, i - 1))} className="grid size-8 place-items-center rounded text-muted hover:bg-chip hover:text-ink disabled:opacity-30">

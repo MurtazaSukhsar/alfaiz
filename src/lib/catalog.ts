@@ -1,6 +1,7 @@
 // Server-side access to the synced Shopify catalog (data/catalog.json).
 // Only import this from server components / route files — never from 'use client' files.
 import raw from '../../data/catalog.json';
+import { groupOf, sizeGroups } from '../data/size-groups';
 import type { Card, Collection, Facet, ListItem, Product } from './types';
 
 type Catalog = { store: string; syncedAt: string; products: Product[]; collections: Collection[] };
@@ -92,4 +93,22 @@ export function menuCollections() {
     categories: collections.filter((c) => c.kind === 'category').sort((a, b) => b.count - a.count).map(pick),
     brands: collections.filter((c) => c.kind === 'brand').sort((a, b) => b.count - a.count).map(pick),
   };
+}
+
+/** One card per size group (TUF 100L…500L → one "TUF Tool Air Compressor" card). Products outside a group are untouched. */
+export function collapseGroups(list: ListItem[]): ListItem[] {
+  const seen = new Set<string>();
+  const out: ListItem[] = [];
+  for (const it of list) {
+    const g = groupOf(it.handle);
+    if (!g) {
+      out.push(it);
+      continue;
+    }
+    if (seen.has(g.id)) continue;
+    seen.add(g.id);
+    const lead = list.find((x) => x.handle === g.items[0].handle) ?? it;
+    out.push({ ...lead, name: g.title, subtitle: g.range });
+  }
+  return out;
 }
